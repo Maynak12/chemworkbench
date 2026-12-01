@@ -4505,6 +4505,116 @@ kbd {
 @media print { body.cw-app::before { display: none; } .cw-tool > * { animation: none; } }
 
 </style>
+<style data-src="css/theme-engage.css">
+/* ChemWorkbench — theme-engage.css                     © Dr. Maynak Pal
+   Landing page, like/feedback bar and feedback dialog. Loaded after theme-aurora.css. */
+
+/* ── Landing hero ── */
+.cw-hero {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end;
+  padding: clamp(24px, 4vw, 44px); margin-bottom: 22px; border-radius: 26px; color: #fff;
+  background:
+    radial-gradient(520px 300px at 88% -10%, rgba(45,212,191,.55), transparent 65%),
+    radial-gradient(480px 320px at 0% 110%, rgba(244,114,182,.35), transparent 65%),
+    linear-gradient(125deg, #3730a3 0%, #6d28d9 52%, #0f766e 100%);
+  box-shadow: 0 24px 60px rgba(55,48,163,.35), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.cw-hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.4'><path d='M30 2 60 19v34L30 70 0 53V19zM90 54l30 17v33H60V71z'/></svg>") repeat;
+  mask-image: linear-gradient(110deg, transparent 30%, #000 100%); -webkit-mask-image: linear-gradient(110deg, transparent 30%, #000 100%);
+}
+.cw-hero > * { position: relative; }
+.cw-hero-kicker {
+  display: inline-block; padding: 5px 13px; border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px);
+}
+.cw-hero h1 {
+  margin: 14px 0 10px; font-family: var(--display); font-weight: 700; letter-spacing: -.035em; line-height: 1.08;
+  font-size: clamp(1.8rem, 4.4vw, 3.1rem); color: #fff; -webkit-text-fill-color: #fff; background: none; text-shadow: 0 2px 24px rgba(0,0,0,.18);
+}
+.cw-hero h1::after { display: none; }
+.cw-hero h1 em { font-style: normal; background: linear-gradient(90deg, #fde68a, #5eead4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.cw-hero .cw-blurb { margin: 0; max-width: 56ch; font-size: 1.05rem; line-height: 1.55; color: rgba(255,255,255,.88); }
+.cw-hero-stats { display: flex; gap: 12px; }
+.cw-hero-stats > div {
+  min-width: 92px; padding: 14px 16px; text-align: center; border-radius: 18px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(10px);
+}
+.cw-hero-stats b { display: block; font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+.cw-hero-stats span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+@media (max-width: 760px) { .cw-hero { grid-template-columns: 1fr; border-radius: 20px; } .cw-hero-stats > div { flex: 1; min-width: 0; } }
+
+.cw-home-search { width: 100%; max-width: 560px; margin: 4px 0 22px; padding: 13px 18px; font-size: 1rem; border-radius: 999px; }
+.cw-home-sec { margin-bottom: 26px; }
+.cw-home-sec-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--display); font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+.cw-home-sec-title small { margin-left: auto; padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 600; background: var(--aur-grad-soft); color: var(--accent-text); }
+.cw-home-dot { width: 12px; height: 12px; border-radius: 50%; background: hsl(calc(var(--i) * 41 + 235), 78%, 58%); box-shadow: 0 0 0 4px hsla(calc(var(--i) * 41 + 235), 78%, 58%, .2); }
+.cw-home-tile { position: relative; overflow: hidden; }
+.cw-home-tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: hsl(calc(var(--i, 0) * 41 + 235), 78%, 58%); opacity: .85; transition: width .3s var(--aur-ease); }
+.cw-home-tile:hover::before { width: 7px; }
+.cw-home-tile .cw-side-icon { color: hsl(calc(var(--i, 0) * 41 + 235), 70%, 50%); }
+
+/* ── Like / feedback bar ── */
+.cwe-bar {
+  position: fixed; right: 18px; bottom: 54px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px;
+  border-radius: 999px; background: var(--glass-strong, rgba(255,255,255,.9)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--aur-1, #4f46e5) 22%, transparent); box-shadow: 0 10px 34px rgba(30,27,75,.22);
+  font: 600 .86rem/1 var(--sans, system-ui, sans-serif); color: var(--text, #1e1b4b);
+}
+.cwe-bar button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; transition: background .2s, transform .15s, color .2s; }
+.cwe-bar button:hover { background: var(--aur-grad-soft, rgba(79,70,229,.1)); }
+.cwe-bar button:active { transform: scale(.96); }
+.cwe-bar button:focus-visible, .cwe-modal button:focus-visible { outline: 3px solid color-mix(in srgb, var(--aur-1, #4f46e5) 55%, transparent); outline-offset: 2px; }
+.cwe-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.cwe-like svg { transition: transform .25s, fill .2s, stroke .2s; }
+.cwe-like.on { color: #e11d48; }
+.cwe-like.on svg { fill: #e11d48; stroke: #e11d48; }
+.cwe-like.pop svg { animation: cwe-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes cwe-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+.cwe-rating { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; color: #b45309; }
+.cwe-rating[hidden] { display: none; }
+.cwe-rating svg { fill: #f59e0b; stroke: #f59e0b; width: 15px; height: 15px; }
+.cwe-rating small { opacity: .6; font-weight: 500; }
+.cwe-fb { color: #fff; background: var(--aur-grad, linear-gradient(120deg, #4f46e5, #7c3aed, #0ea5a4)) !important; box-shadow: 0 6px 16px rgba(79,70,229,.35); }
+.cwe-fb:hover { filter: brightness(1.08); }
+@media (max-width: 640px) { .cwe-bar { right: 10px; bottom: 46px; } .cwe-fb span { display: none; } }
+@media print { .cwe-bar { display: none; } }
+
+.cwe-priv { all: unset; cursor: pointer; margin-left: 6px; font-size: .78rem; text-decoration: underline; opacity: .8; }
+.cwe-priv:hover { opacity: 1; }
+
+/* ── Feedback dialog ── */
+.cwe-back { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(15,12,40,.5); backdrop-filter: blur(6px); animation: cwe-fade .2s; }
+@keyframes cwe-fade { from { opacity: 0; } }
+.cwe-modal { position: relative; width: min(520px, 100%); max-height: 94vh; overflow: auto; padding: 28px 26px 22px; border-radius: 22px; background: var(--bg-card, #fff); color: var(--text, #1e1b4b); border: 1px solid color-mix(in srgb, var(--aur-1, #4f46e5) 25%, transparent); box-shadow: 0 30px 80px rgba(15,12,40,.45); animation: aur-pop .35s cubic-bezier(.22, 1, .36, 1); }
+.cwe-modal h2 { margin: 0 0 6px; font-family: var(--display, inherit); font-size: 1.35rem; letter-spacing: -.02em; }
+.cwe-sub { margin: 0 0 16px; font-size: .9rem; opacity: .75; }
+.cwe-x { all: unset; position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 1.5rem; }
+.cwe-x:hover { background: var(--aur-grad-soft, rgba(79,70,229,.1)); }
+.cwe-stars { display: flex; gap: 4px; margin-bottom: 12px; }
+.cwe-star { all: unset; cursor: pointer; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; color: #cbd5e1; transition: transform .15s, color .15s; }
+.cwe-star svg { width: 30px; height: 30px; fill: currentColor; }
+.cwe-star:hover { transform: scale(1.15); }
+.cwe-star.on { color: #f59e0b; }
+.cwe-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.cwe-cat { all: unset; cursor: pointer; padding: 7px 15px; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 1.5px solid color-mix(in srgb, var(--aur-1, #4f46e5) 30%, transparent); }
+.cwe-cat.on { background: var(--aur-grad, #4f46e5); border-color: transparent; color: #fff; }
+.cwe-text, .cwe-contact { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; font: inherit; color: inherit; background: var(--bg-soft, #f5f6ff); border: 1.5px solid color-mix(in srgb, var(--aur-1, #4f46e5) 18%, transparent); resize: vertical; }
+.cwe-text:focus, .cwe-contact:focus { outline: none; border-color: var(--aur-1, #4f46e5); box-shadow: 0 0 0 4px color-mix(in srgb, var(--aur-1, #4f46e5) 20%, transparent); }
+.cwe-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.cwe-note { font-size: .76rem; opacity: .65; }
+.cwe-send { all: unset; cursor: pointer; flex: none; padding: 11px 22px; border-radius: 12px; font-weight: 700; color: #fff; background: var(--aur-grad, #4f46e5); box-shadow: 0 8px 20px rgba(79,70,229,.4); transition: transform .15s, filter .2s; }
+.cwe-send:hover { filter: brightness(1.08); } .cwe-send:active { transform: scale(.97); } .cwe-send[disabled] { opacity: .6; cursor: progress; }
+.cwe-mail { font-size: .82rem; }
+.cwe-done { text-align: center; padding: 18px 0 6px; }
+.cwe-tick { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; font-size: 2rem; color: #fff; background: linear-gradient(135deg, #10b981, #0ea5a4); animation: cwe-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+.cwe-shake { animation: cwe-shake .4s; }
+@keyframes cwe-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .cwe-like.pop svg, .cwe-tick, .cwe-modal, .cwe-back, .cwe-shake { animation: none !important; } }
+
+</style>
 
 <script>
 /* Pre-paint bootstrap: the CW namespace root, the saved theme (so there is
@@ -4529,7 +4639,7 @@ kbd {
   <button class="cw-btn ghost icon" id="cw-menu-btn" type="button" aria-label="Open the tool list" aria-controls="cw-sidebar" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <a class="cw-brand" href="#/structure" aria-label="ChemWorkbench home">
+  <a class="cw-brand" href="#/home" aria-label="ChemWorkbench home">
     <span class="cw-brand-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="M12 7.2 16 9.5v5L12 16.8 8 14.5v-5z" opacity=".55"/></svg>
     </span>
@@ -4577,7 +4687,7 @@ kbd {
 <footer id="cw-footer">
   <span>© 2026 <b>Dr. Maynak Pal</b>. All rights reserved.</span>
   <span>ChemWorkbench <span id="cw-footer-version">v1.0.0</span></span>
-  <span>No accounts, no tracking — your data stays in this browser unless you connect your own Google Drive.</span>
+  <span>No accounts. Your molecules and notebook stay in this browser unless you connect your own Google Drive. Anonymous usage counts only, and you can switch them off.</span>
 </footer>
 
 <div id="cw-toasts" aria-live="polite" aria-atomic="false"></div>
@@ -5270,19 +5380,11 @@ kbd {
       outer.addEventListener('abort', onOuter, { once: true });
     }
     try {
-      /* the abort signal is not handed to fetch: hosts that forward fetch through postMessage cannot clone an AbortSignal */
-      const init = { method: opts.method || 'GET', credentials: 'omit', referrerPolicy: 'no-referrer' };
+      const init = { signal: ctl.signal, method: opts.method || 'GET', credentials: 'omit', referrerPolicy: 'no-referrer' };
       if (opts.headers) init.headers = opts.headers;
       if (opts.body !== undefined) init.body = opts.body;
       let res;
-      try {
-        res = await new Promise((resolve, reject) => {
-          const ab = () => { const x = new Error('aborted'); x.name = 'AbortError'; reject(x); };
-          if (ctl.signal.aborted) { ab(); return; }
-          ctl.signal.addEventListener('abort', ab, { once: true });
-          fetch(url, init).then(resolve, reject);
-        });
-      }
+      try { res = await fetch(url, init); }
       catch (e) {
         if (outer && outer.aborted) throw new NetError('abort', url);
         if (timedOut) throw new NetError('timeout', url);
@@ -8367,7 +8469,7 @@ kbd {
   function dispatch(forcedRoute) {
     const r = forcedRoute || current();
     // Unknown tool ids fall back to the default route once tools are known.
-    if (CW.registry && CW.registry.has && CW.registry.list().length && !CW.registry.has(r.id) && r.id !== DEFAULT) {
+    if (CW.registry && CW.registry.has && CW.registry.list().length && !CW.registry.has(r.id) && r.id !== DEFAULT && r.id !== 'home') {
       replace(DEFAULT);
       return;
     }
@@ -9627,23 +9729,49 @@ kbd {
     if (!home) { home = el('div', { class: 'cw-tool', 'data-tool': '_home' }); host.appendChild(home); }
     home.hidden = false;
     home.textContent = '';
-    const head = el('div', 'cw-tool-head', [el('div', null, [el('h1', null, ['ChemWorkbench']), el('p', 'cw-blurb', ['Structure analysis, spectroscopy, stereochemistry, synthesis planning, reference chemistry and a lab notebook — all in your browser. By Dr. Maynak Pal.'])])]);
-    home.appendChild(head);
+    const toolsAll = CW.registry.list();
+    const hero = el('section', 'cw-hero', [
+      el('div', 'cw-hero-copy', [
+        el('span', 'cw-hero-kicker', ['Molecular workbench · lab notebook · free in your browser']),
+        el('h1', null, ['Every chemistry tool you reach for, ', el('em', null, ['in one place'])]),
+        el('p', 'cw-blurb', ['Draw a structure once, then analyse it, predict its spectra, plan its synthesis and write it up. Nothing to install and no account. By Dr. Maynak Pal.']),
+      ]),
+      el('div', 'cw-hero-stats', [
+        el('div', null, [el('b', null, [String(toolsAll.length || '')]), el('span', null, ['tools'])]),
+        el('div', null, [el('b', null, [String(CW.registry.GROUPS.filter(g => toolsAll.some(t => t.group === g)).length)]), el('span', null, ['areas'])]),
+        el('div', null, [el('b', null, ['0']), el('span', null, ['sign-ups'])]),
+      ]),
+    ]);
+    home.appendChild(hero);
     if (reason) home.appendChild(el('div', 'cw-status info', [reason]));
     const tools = CW.registry.list();
     if (!tools.length) {
       home.appendChild(ui.empty('No tool modules are installed in this build yet. The molecule bar above already works: type a name, SMILES, CAS number or CID.', { icon: 'flask' }));
     } else {
-      const grid = el('div', 'cw-home-grid');
-      for (const d of tools) {
-        const tile = el('a', { class: 'cw-home-tile', href: CW.router.link(d.id), 'data-tool': d.id }, [toolIcon(d), el('div', null, [el('strong', null, [d.title]), el('small', null, [d.blurb || d.group])])]);
-        tile.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          CW.router.go(d.id);
+      const searchBox = el('input', { class: 'cw-input cw-home-search', type: 'search', placeholder: 'Find a tool: NMR, retrosynthesis, whiteboard, solvent…', 'aria-label': 'Find a tool' });
+      home.appendChild(searchBox);
+      const wrap = el('div', 'cw-home-groups');
+      const paintGroups = () => {
+        wrap.textContent = '';
+        const q = searchBox.value.trim().toLowerCase();
+        let n = 0;
+        CW.registry.GROUPS.forEach((g, gi) => {
+          const items = tools.filter(d => d.group === g && matchesFilter(d, q));
+          if (!items.length) return;
+          const sec = el('section', 'cw-home-sec', [el('h2', 'cw-home-sec-title', [el('span', { class: 'cw-home-dot', style: '--i:' + gi }), g, el('small', null, [String(items.length)])])]);
+          const grid = el('div', 'cw-home-grid');
+          for (const d of items) {
+            const tile = el('a', { class: 'cw-home-tile', href: CW.router.link(d.id), 'data-tool': d.id, style: '--i:' + gi }, [toolIcon(d), el('div', null, [el('strong', null, [d.title]), el('small', null, [d.blurb || d.group])])]);
+            tile.addEventListener('click', (ev) => { ev.preventDefault(); CW.router.go(d.id); });
+            grid.appendChild(tile); n++;
+          }
+          sec.appendChild(grid); wrap.appendChild(sec);
         });
-        grid.appendChild(tile);
-      }
-      home.appendChild(grid);
+        if (!n) wrap.appendChild(el('div', 'cw-side-empty', ['No tool matches “' + searchBox.value + '”.']));
+      };
+      searchBox.addEventListener('input', paintGroups);
+      paintGroups();
+      home.appendChild(wrap);
     }
     document.title = 'ChemWorkbench — Molecular Workbench & Lab Notebook · Dr. Maynak Pal';
   }
@@ -9657,7 +9785,7 @@ kbd {
       if (home) home.hidden = true;
       CW.registry.activate(id, r.params);
     } else {
-      showHome(id && id !== CW.router.DEFAULT ? 'The tool “' + id + '” is not installed in this build.' : '');
+      showHome(id && id !== CW.router.DEFAULT && id !== 'home' ? 'The tool “' + id + '” is not installed in this build.' : '');
     }
     const host = $('cw-tool-host');
     if (host && r.prev && document.activeElement && document.activeElement.closest && document.activeElement.closest('#cw-sidebar')) { /* keep focus in sidebar for keyboard users */ }
@@ -56908,8 +57036,8 @@ kbd {
       box.appendChild(copyBtn(g.name));
       const gen = el('span', 'cw-badge info', ['Generated']);
       gen.title = 'Not a database name: generated by IUPAC 2013 rules from the drawn structure. ' + (g.notes || []).join('; ') + '.';
-      const ver = g.verified === 'opsin' ? el('span', 'cw-badge ok', ['\u2713 parses back to this structure (' + (g.via || 'OPSIN') + ')'])
-        : el('span', 'cw-badge warn', [g.verified === 'unavailable' ? 'not independently verified (OPSIN, CACTUS and PubChem all unreachable)' : 'not independently verified']);
+      const ver = g.verified === 'opsin' ? el('span', 'cw-badge ok', ['\u2713 parses back to this structure (OPSIN)'])
+        : el('span', 'cw-badge warn', [g.verified === 'unavailable' ? 'not independently verified (OPSIN unreachable)' : 'not independently verified']);
       box.after(el('div', 'cw-chips cw-st-gen', [gen, ver]));
     } else {
       val.textContent = (g && g.reason) || 'No name could be generated for this structure.';
@@ -58744,19 +58872,7 @@ kbd {
   async function opsinOnce(name, opts) {
     const useCache = !opts.opsin;                       // an injected OPSIN (tests) is never cached
     if (useCache && memCache.has(name)) return memCache.get(name);
-    const fn = opts.opsin || (CW.net ? async n => {
-      let first = null;
-      try { const r = await CW.net.opsin(n); return r; } catch (e) { first = e; }
-      /* OPSIN could not be reached: ask two other public name resolvers instead (still an independent check) */
-      try { const r = await CW.net.cactus(n, 'smiles', { timeout: 9000, retries: 0 }); if (r) return { smi: String(r).trim().split(/\s+/)[0], via: 'NCI CACTUS' }; } catch (_) { /* next */ }
-      try {
-        const d = await CW.net.pubchem('compound/name/' + encodeURIComponent(n) + '/property/IsomericSMILES,SMILES/JSON', { timeout: 9000, retries: 0 });
-        const p = d && d.PropertyTable && d.PropertyTable.Properties && d.PropertyTable.Properties[0];
-        const smi = p && (p.IsomericSMILES || p.SMILES || p.CanonicalSMILES);
-        if (smi) return { smi, via: 'PubChem' };
-      } catch (_) { /* next */ }
-      throw first || new Error('no name resolver reachable');
-    } : null);
+    const fn = opts.opsin || (CW.net && CW.net.opsin);
     const key = 'iupac-opsin:' + name;
     const store = useCache && CW.store && CW.store.getRecord && CW.store.put ? CW.store : null;   // CW.store is iframe-safe (IndexedDB with fallback)
     let v;
@@ -58765,7 +58881,7 @@ kbd {
       if (!v) {
         if (!fn) throw new Error('no OPSIN client');
         const r = await fn(name);                       // one call per name; resolves SMILES or null
-        v = (r && typeof r === 'object') ? { smi: r.smi, via: r.via } : { smi: r === undefined ? null : r };
+        v = { smi: r === undefined ? null : r };
         if (store) { try { await store.put('netcache', { key, value: v, expires: Date.now() + 30 * 864e5, url: 'opsin', stored: Date.now() }); } catch (_) { /* cache is optional */ } }
       }
     } catch (e) { return { error: true }; }
@@ -58805,8 +58921,8 @@ kbd {
       if (r.smi) {
         const st = hasStereo(name) || /[@/\\]/.test(s);
         const got = canon(r.smi, st), want = st ? target0 : target1;
-        if (got && want && got === want) return { name, confidence: 'high', notes, verified: 'opsin', via: r.via || 'OPSIN' };
-        if (st) { const g2 = canon(r.smi, false); if (g2 && g2 === target1 && !hasStereo(name) && !/[@/\\]/.test(s)) return { name, confidence: 'high', notes, verified: 'opsin', via: r.via || 'OPSIN' }; }
+        if (got && want && got === want) return { name, confidence: 'high', notes, verified: 'opsin' };
+        if (st) { const g2 = canon(r.smi, false); if (g2 && g2 === target1 && !hasStereo(name) && !/[@/\\]/.test(s)) return { name, confidence: 'high', notes, verified: 'opsin' }; }
       }
       rejected.push(name);
     }
@@ -107875,128 +107991,6 @@ ${n}
       sh.cells[k] = cell;
     }
 
-    /* formula entry: point-and-click references, arrow-key references, function autocomplete + syntax hint */
-    const actIn = () => (st.editing ? (st.editing.bar ? fx : editor) : null);
-    const inStr = (v, p) => ((v.slice(0, p).match(/"/g) || []).length % 2) === 1;
-    const REF_CTX = /[=(,;+\-*\/^&<>:\s]/;
-    function refMode(inp) {
-      if (!inp || inp.value.charAt(0) !== '=') return false;
-      const p = inp.selectionStart;
-      if (st.point && p === st.point.end) return true;
-      if (inStr(inp.value, p)) return false;
-      return REF_CTX.test(inp.value.charAt(p - 1) || '');
-    }
-    function syncFields(inp) { if (inp === editor) fx.value = editor.value; else if (st.editing && !st.editing.bar) editor.value = fx.value; }
-    function putRef(inp, r0, c0, r1, c1) {
-      const a = AD.toA1(Math.min(r0, r1), Math.min(c0, c1)), b = AD.toA1(Math.max(r0, r1), Math.max(c0, c1));
-      const txt = (r0 === r1 && c0 === c1) ? a : a + ':' + b;
-      let s0, e0;
-      if (st.point && inp.selectionStart === st.point.end) { s0 = st.point.start; e0 = st.point.end; } else { s0 = inp.selectionStart; e0 = inp.selectionEnd; }
-      inp.value = inp.value.slice(0, s0) + txt + inp.value.slice(e0);
-      const end = s0 + txt.length;
-      inp.setSelectionRange(end, end);
-      st.point = { start: s0, end, r: r1, c: c1, ar: r0, ac: c0 };
-      syncFields(inp);
-      acHide();
-    }
-    function pointKey(ev, inp) {
-      if (inp !== editor || !/^Arrow(Up|Down|Left|Right)$/.test(ev.key) || ev.altKey || ev.ctrlKey || ev.metaKey) return false;
-      if (!refMode(inp)) return false;
-      const cur = st.point ? { r: st.point.r, c: st.point.c } : { r: st.editing.r, c: st.editing.c };
-      const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
-      const r = Math.max(0, cur.r + d[0]), c = Math.max(0, cur.c + d[1]);
-      ev.preventDefault();
-      if (ev.shiftKey && st.point) putRef(inp, st.point.ar, st.point.ac, r, c); else putRef(inp, r, c, r, c);
-      scrollIntoView(r, c);
-      return true;
-    }
-    const ac = { box: null, list: [], idx: 0, open: false, inp: null, tok: null, names: null };
-    function acNames() {
-      if (ac.names) return ac.names;
-      const set = new Set(SH.COMMON || []);
-      try { if (st.P && Array.isArray(st.P.SUPPORTED_FORMULAS)) st.P.SUPPORTED_FORMULAS.forEach(n => set.add(n)); } catch (_) { /* optional */ }
-      ac.names = Array.from(set).sort();
-      return ac.names;
-    }
-    function acBox() {
-      if (!ac.box) {
-        const st0 = document.createElement('style');
-        st0.textContent = '.cws-ac{position:fixed;z-index:10000;min-width:260px;max-width:420px;background:var(--bg-card,#fff);color:var(--text,#000);border:1px solid var(--border,#ccc);border-radius:10px;box-shadow:0 12px 36px rgba(20,20,60,.28);font:13px var(--sans,system-ui);overflow:hidden}'
-          + '.cws-ac-hint{padding:7px 10px;background:color-mix(in srgb,var(--accent,#4f46e5) 10%,var(--bg-card,#fff));border-bottom:1px solid var(--border-soft,#ddd);color:var(--text-soft,#333);font-size:12px}'
-          + '.cws-ac-hint b{color:var(--accent-text,#3a2fb8)}.cws-ac-i{display:flex;gap:10px;align-items:baseline;padding:6px 10px;cursor:pointer}.cws-ac-i b{font-family:var(--mono,monospace);min-width:96px}.cws-ac-i span{color:var(--text-muted,#555);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-          + '.cws-ac-i.on,.cws-ac-i:hover{background:color-mix(in srgb,var(--accent,#4f46e5) 16%,transparent)}.cws-ac-foot{padding:4px 10px;font-size:11px;color:var(--text-muted,#555);border-top:1px solid var(--border-soft,#ddd)}';
-        document.head.appendChild(st0);
-        ac.box = document.createElement('div'); ac.box.className = 'cws-ac'; ac.box.style.display = 'none';
-        ac.box.addEventListener('mousedown', ev => ev.preventDefault());
-      }
-      if (!ac.box.isConnected) document.body.appendChild(ac.box);
-      return ac.box;
-    }
-    function acHide() { ac.open = false; if (ac.box) ac.box.style.display = 'none'; }
-    function enclosingFn(v, p) {
-      let depth = 0;
-      for (let i = p - 1; i >= 0; i--) {
-        const ch = v.charAt(i);
-        if (ch === ')') depth++;
-        else if (ch === '(') { if (depth === 0) { const m = /([A-Za-z_][A-Za-z0-9_.]*)$/.exec(v.slice(0, i)); return m ? m[1].toUpperCase() : null; } depth--; }
-      }
-      return null;
-    }
-    function acAccept(i) {
-      const inp = ac.inp, name = ac.list[i]; if (!inp || !name || !ac.tok) return;
-      const v = inp.value, p = inp.selectionStart, s0 = p - ac.tok.length;
-      inp.value = v.slice(0, s0) + name + '(' + v.slice(p);
-      const end = s0 + name.length + 1; inp.setSelectionRange(end, end);
-      st.point = null; syncFields(inp); acHide(); inp.focus(); acUpdate(inp);
-    }
-    function acUpdate(inp) {
-      if (!inp || !st.editing) return acHide();
-      const v = inp.value, p = inp.selectionStart;
-      if (v.charAt(0) !== '=' || inStr(v, p)) return acHide();
-      const fn = enclosingFn(v, p);
-      const helpText = fn && SH.FUNCTION_HELP && SH.FUNCTION_HELP[fn];
-      let list = [], tok = null;
-      const m = /[A-Za-z_][A-Za-z0-9_.]*$/.exec(v.slice(0, p));
-      if (m) {
-        const before = v.charAt(p - m[0].length - 1);
-        const q = m[0].toUpperCase();
-        if ((!before || REF_CTX.test(before)) && !/^[A-Z]{1,3}\d+$/.test(q)) {
-          list = acNames().filter(n => n.indexOf(q) === 0).slice(0, 8);
-          if (list.length === 1 && list[0] === q && v.charAt(p) === '(') list = [];
-          tok = m[0];
-        }
-      }
-      if (!list.length && !helpText) return acHide();
-      const box = acBox(); box.textContent = '';
-      ac.inp = inp; ac.list = list; ac.tok = tok; ac.idx = 0; ac.open = list.length > 0;
-      if (helpText) { const h = document.createElement('div'); h.className = 'cws-ac-hint'; const b = document.createElement('b'); b.textContent = fn; h.appendChild(b); h.appendChild(document.createTextNode('  ' + helpText)); box.appendChild(h); }
-      list.forEach((n, i) => {
-        const row = document.createElement('div'); row.className = 'cws-ac-i' + (i === 0 ? ' on' : '');
-        const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = (SH.FUNCTION_HELP && SH.FUNCTION_HELP[n]) || 'Function';
-        row.appendChild(b); row.appendChild(sp);
-        row.addEventListener('click', () => acAccept(i));
-        box.appendChild(row);
-      });
-      if (list.length) { const f = document.createElement('div'); f.className = 'cws-ac-foot'; f.textContent = 'Tab to insert · ↑↓ to choose · Esc to close'; box.appendChild(f); }
-      const r = inp.getBoundingClientRect();
-      box.style.display = 'block';
-      box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - box.offsetWidth - 8)) + 'px';
-      const below = r.bottom + 4, h2 = box.offsetHeight;
-      box.style.top = (below + h2 > window.innerHeight - 8 ? Math.max(8, r.top - h2 - 4) : below) + 'px';
-    }
-    function acKey(ev, inp) {
-      if (!ac.open || ac.inp !== inp) return false;
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-        ev.preventDefault();
-        ac.idx = (ac.idx + (ev.key === 'ArrowDown' ? 1 : -1) + ac.list.length) % ac.list.length;
-        Array.from(ac.box.querySelectorAll('.cws-ac-i')).forEach((n, i) => n.classList.toggle('on', i === ac.idx));
-        return true;
-      }
-      if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); acAccept(ac.idx); return true; }
-      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); acHide(); return true; }
-      return false;
-    }
-
     /* editing */
     function beginEdit(initial, viaBar) {
       if (st.editing) return;
@@ -108013,7 +108007,7 @@ ${n}
     }
     function endEdit(commit, move) {
       const e = st.editing; if (!e) return;
-      st.editing = null; st.point = null; acHide();
+      st.editing = null;
       const text = e.bar ? fx.value : editor.value;
       editor.style.cssText = 'display:none';
       if (commit) { snapshot(); setCellText(e.r, e.c, text); after(); }
@@ -108021,10 +108015,8 @@ ${n}
       focusGrid();
       if (move) { const s = st.sel; if (move === 'down') select(s.ar + 1, s.ac); else if (move === 'up') select(s.ar - 1, s.ac); else if (move === 'right') select(s.ar, s.ac + 1); else if (move === 'left') select(s.ar, s.ac - 1); }
     }
-    editor.addEventListener('input', () => { fx.value = editor.value; st.point = null; acUpdate(editor); });
-    editor.addEventListener('click', () => { st.point = null; acUpdate(editor); });
+    editor.addEventListener('input', () => { fx.value = editor.value; });
     editor.addEventListener('keydown', ev => {
-      if (acKey(ev, editor) || pointKey(ev, editor)) return;
       if (ev.key === 'Enter' && !ev.altKey) { ev.preventDefault(); endEdit(true, ev.shiftKey ? 'up' : 'down'); }
       else if (ev.key === 'Enter' && ev.altKey) { ev.preventDefault(); const p = editor.selectionStart; editor.value = editor.value.slice(0, p) + '\n' + editor.value.slice(editor.selectionEnd); editor.setSelectionRange(p + 1, p + 1); }
       else if (ev.key === 'Tab') { ev.preventDefault(); endEdit(true, ev.shiftKey ? 'left' : 'right'); }
@@ -108033,12 +108025,11 @@ ${n}
     editor.addEventListener('blur', () => { if (st.editing && !st.editing.bar) endEdit(true); });
     fx.addEventListener('focus', () => { if (!st.editing) beginEdit(undefined, true); });
     fx.addEventListener('keydown', ev => {
-      if (acKey(ev, fx)) return;
       if (ev.key === 'Enter') { ev.preventDefault(); if (st.editing) endEdit(true, 'down'); }
       else if (ev.key === 'Escape') { ev.preventDefault(); if (st.editing) endEdit(false); }
       else if (ev.key === 'Tab') { ev.preventDefault(); if (st.editing) endEdit(true, 'right'); }
     });
-    fx.addEventListener('input', () => { if (st.editing && !st.editing.bar) editor.value = fx.value; st.point = null; acUpdate(fx); });
+    fx.addEventListener('input', () => { if (st.editing && !st.editing.bar) editor.value = fx.value; });
     fx.addEventListener('blur', () => { if (st.editing && st.editing.bar) endEdit(true); });
     nameBox.addEventListener('keydown', ev => {
       if (ev.key !== 'Enter') return;
@@ -108195,18 +108186,7 @@ ${n}
     let drag = null;
     canvas.addEventListener('pointerdown', ev => {
       if (ev.target === editor) return;
-      if (st.editing) {
-        const inp = actIn();
-        if (inp && ev.button === 0 && ev.target !== fh && refMode(inp)) {
-          const q = cellAt(ev);
-          putRef(inp, q.r, q.c, q.r, q.c);
-          drag = { mode: 'point', ar: q.r, ac: q.c, r: q.r, c: q.c };
-          try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
-          ev.preventDefault(); inp.focus();
-          return;
-        }
-        endEdit(true);
-      }
+      if (st.editing) endEdit(true);
       if (ev.button !== 0) return;
       const p = cellAt(ev);
       if (ev.target === fh) { drag = { mode: 'fill' }; fillBox.hidden = false; }
@@ -108217,11 +108197,10 @@ ${n}
     canvas.addEventListener('pointermove', ev => {
       if (!drag) return;
       const p = cellAt(ev);
-      if (drag.mode === 'point') { const inp = actIn(); if (inp && (p.r !== drag.r || p.c !== drag.c)) { drag.r = p.r; drag.c = p.c; putRef(inp, drag.ar, drag.ac, p.r, p.c); } return; }
       if (drag.mode === 'sel') { if (p.r !== drag.r || p.c !== drag.c) { drag.r = p.r; drag.c = p.c; select(p.r, p.c, true); } }
       else { const s = st.sel; const down = p.r - s.r1 >= p.c - s.c1; const t = down ? { r: Math.max(s.r1, p.r), c: s.c1 } : { r: s.r1, c: Math.max(s.c1, p.c) }; drag.t = t; const a = rectOf(s.r0, s.c0, t.r, t.c); fillBox.style.cssText = 'left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px'; }
     });
-    const endDrag = () => { if (drag && drag.mode === 'point') { const inp = actIn(); if (inp) inp.focus(); } if (drag && drag.mode === 'fill') { fillBox.hidden = true; if (drag.t) fillTo(drag.t); } drag = null; };
+    const endDrag = () => { if (drag && drag.mode === 'fill') { fillBox.hidden = true; if (drag.t) fillTo(drag.t); } drag = null; };
     canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
     canvas.addEventListener('dblclick', ev => { if (ev.target === editor) return; const p = cellAt(ev); select(p.r, p.c); beginEdit(); });
     canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); const p = cellAt(ev); const s = st.sel; if (p.r < s.r0 || p.r > s.r1 || p.c < s.c0 || p.c > s.c1) select(p.r, p.c); cellMenu(ev); });
@@ -110649,6 +110628,200 @@ ${n}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
+})();
+
+</script>
+<script>window.CW.config = {"GA_ID":"G-8R5XFMQ846","FEEDBACK_URL":"https://script.google.com/macros/s/AKfycbzUnoiYdTrC9_2qYutW3lnXU_oFk12t1miVY7GlA0sKEs0rULfD1E1vsy9XsC33BzhRYQ/exec","FEEDBACK_MAIL":""};</script>
+<script data-src="js/core/cw-engage.js">
+/* ChemWorkbench — cw-engage.js                         © Dr. Maynak Pal
+ * Likes, feedback and anonymous usage statistics.
+ *  - Google Analytics 4 loads only when CW.config.GA_ID is set AND the visitor has not opted out.
+ *    Page views per tool, tool opens and exports are sent; molecules, notebook text and
+ *    anything typed into the app are never sent. IP anonymisation, ad signals and ad
+ *    personalisation are off.
+ *  - Likes and feedback go to the owner's Google Apps Script (CW.config.FEEDBACK_URL), which
+ *    stores them in a private Google Sheet. A random id kept in this browser prevents double likes.
+ * With no config the widget still works locally (likes are remembered in this browser only).
+ */
+(function () {
+  'use strict';
+  const CW = window.CW = window.CW || {};
+  const cfg = CW.config = Object.assign({ GA_ID: '', FEEDBACK_URL: '' }, CW.config || {});
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* storage blocked */ } },
+  };
+  const mem = {};
+  let vid = LS.get('cw.vid', '');
+  if (!vid) { vid = 'v' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); LS.set('cw.vid', vid); }
+  const optedOut = () => LS.get('cw.analytics', 'on') === 'off' || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+
+  /* ── Google Analytics 4 ─────────────────────────────────────────────── */
+  let gaReady = false;
+  function loadGA() {
+    if (gaReady || !cfg.GA_ID || optedOut()) return;
+    gaReady = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', cfg.GA_ID, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: false, cookie_flags: 'SameSite=None;Secure' });
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.GA_ID);
+    document.head.appendChild(s);
+  }
+  function track(name, params) {
+    if (!gaReady || optedOut() || !window.gtag) return;
+    try { window.gtag('event', name, params || {}); } catch (_) { /* never break the app */ }
+  }
+  CW.track = track;
+
+  /* ── Backend ────────────────────────────────────────────────────────── */
+  let stats = { likes: 0, byPage: {}, feedback: 0, avg: 0 };
+  try { const c = JSON.parse(LS.get('cw.stats', 'null')); if (c && typeof c.likes === 'number') stats = c; } catch (_) { /* none */ }
+  const page = () => { try { return (CW.router.current().id || 'home'); } catch (_) { return 'site'; } };
+  const liked = () => LS.get('cw.liked.' + page(), '') === '1';
+  const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+
+  async function api(path, body) {
+    if (!cfg.FEEDBACK_URL) throw new Error('offline');
+    const r = body
+      ? await fetch(cfg.FEEDBACK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', credentials: 'omit', signal: timeout(15000) })
+      : await fetch(cfg.FEEDBACK_URL + path, { redirect: 'follow', credentials: 'omit', signal: timeout(15000) });
+    const j = await r.json();
+    if (j && typeof j.likes === 'number') { stats = j; LS.set('cw.stats', JSON.stringify(j)); }
+    return j;
+  }
+  const refreshStats = () => api('?action=stats').then(paint, () => paint());
+
+  /* ── Widget ─────────────────────────────────────────────────────────── */
+  const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+  const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
+  const starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.7l6.1-.8z"/></svg>';
+  let bar, likeBtn, likeCount, fbBtn, ratingEl;
+  const fmt = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n);
+
+  function paint() {
+    if (!bar) return;
+    const mine = liked();
+    const pageLikes = stats.byPage && stats.byPage[page()] || 0;
+    likeBtn.classList.toggle('on', mine);
+    likeBtn.setAttribute('aria-pressed', mine ? 'true' : 'false');
+    likeBtn.title = mine ? 'You liked this. Click to undo' : 'Like ChemWorkbench';
+    likeCount.textContent = fmt(stats.likes);
+    likeBtn.setAttribute('aria-label', (mine ? 'Liked. ' : 'Like. ') + stats.likes + ' likes in total' + (pageLikes ? ', ' + pageLikes + ' for this tool' : ''));
+    ratingEl.hidden = !(stats.feedback > 0 && stats.avg > 0);
+    ratingEl.innerHTML = starSvg + '<b>' + stats.avg.toFixed(1) + '</b><small>(' + stats.feedback + ')</small>';
+    ratingEl.title = 'Average rating from ' + stats.feedback + ' feedback responses';
+  }
+
+  async function toggleLike() {
+    const was = liked(), pg = page();
+    LS.set('cw.liked.' + pg, was ? '' : '1');
+    stats.likes = Math.max(0, stats.likes + (was ? -1 : 1));
+    stats.byPage = stats.byPage || {}; stats.byPage[pg] = Math.max(0, (stats.byPage[pg] || 0) + (was ? -1 : 1));
+    paint();
+    if (!was) { likeBtn.classList.remove('pop'); void likeBtn.offsetWidth; likeBtn.classList.add('pop'); track('like', { tool: pg }); }
+    try { await api('?action=like&v=' + encodeURIComponent(vid) + '&page=' + encodeURIComponent(pg) + (was ? '&undo=1' : '')); paint(); }
+    catch (_) { if (cfg.FEEDBACK_URL && CW.ui && CW.ui.toast) CW.ui.toast('Saved here. The like counter could not be reached, so the total may lag.', 'info'); }
+  }
+
+  function openFeedback() {
+    const root = document.getElementById('cw-modal-root') || document.body;
+    const back = el('div', 'cwe-back');
+    const box = el('div', 'cwe-modal');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Send feedback');
+    let rating = 0, cat = 'Idea';
+    box.innerHTML = '<button class="cwe-x" type="button" aria-label="Close">×</button>' +
+      '<h2>How is ChemWorkbench working for you?</h2><p class="cwe-sub">Your note goes straight to Dr. Maynak Pal. It helps decide what is built next.</p>' +
+      '<div class="cwe-stars" role="radiogroup" aria-label="Rating"></div><div class="cwe-cats" role="group" aria-label="Type of feedback"></div>' +
+      '<textarea class="cwe-text" rows="5" maxlength="2000" placeholder="What worked, what broke, what is missing?" aria-label="Your feedback"></textarea>' +
+      '<input class="cwe-contact" type="text" maxlength="120" placeholder="Email or name (optional, only if you want a reply)" aria-label="Contact (optional)" autocomplete="off">' +
+      '<div class="cwe-foot"><span class="cwe-note">The current tool name is attached. Nothing you drew or typed in the app is sent.</span><button type="button" class="cwe-send">Send feedback</button></div>';
+    const starsEl = box.querySelector('.cwe-stars');
+    for (let i = 1; i <= 5; i++) {
+      const b = el('button', 'cwe-star', starSvg); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', i + ' of 5'); b.setAttribute('aria-checked', 'false');
+      b.addEventListener('click', () => { rating = i; starsEl.querySelectorAll('.cwe-star').forEach((s, k) => { s.classList.toggle('on', k < i); s.setAttribute('aria-checked', k === i - 1 ? 'true' : 'false'); }); });
+      starsEl.appendChild(b);
+    }
+    const catsEl = box.querySelector('.cwe-cats');
+    ['Idea', 'Bug', 'Praise', 'Question'].forEach((c, k) => {
+      const b = el('button', 'cwe-cat' + (k === 0 ? ' on' : ''), c); b.type = 'button';
+      b.addEventListener('click', () => { cat = c; catsEl.querySelectorAll('.cwe-cat').forEach(x => x.classList.toggle('on', x === b)); });
+      catsEl.appendChild(b);
+    });
+    const close = () => { back.remove(); document.removeEventListener('keydown', onKey, true); fbBtn.focus(); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
+    box.querySelector('.cwe-x').addEventListener('click', close);
+    const send = box.querySelector('.cwe-send');
+    send.addEventListener('click', async () => {
+      const comment = box.querySelector('.cwe-text').value.trim();
+      if (!rating && !comment) { box.querySelector('.cwe-text').focus(); box.classList.add('cwe-shake'); setTimeout(() => box.classList.remove('cwe-shake'), 500); return; }
+      send.disabled = true; send.textContent = 'Sending…';
+      const payload = { type: 'feedback', page: page(), rating, category: cat, comment, contact: box.querySelector('.cwe-contact').value.trim(), agent: navigator.userAgent.slice(0, 150) };
+      let ok = false;
+      try { const r = await api('', payload); ok = !!(r && r.ok); } catch (_) { ok = false; }
+      if (ok) {
+        track('feedback_submit', { rating, category: cat, tool: page() });
+        box.innerHTML = '<div class="cwe-done"><div class="cwe-tick">✓</div><h2>Thank you</h2><p>Your feedback was received.</p><button type="button" class="cwe-send">Close</button></div>';
+        box.querySelector('.cwe-send').addEventListener('click', close);
+        refreshStats();
+      } else {
+        send.disabled = false; send.textContent = 'Send feedback';
+        const mail = cfg.FEEDBACK_MAIL;
+        if (CW.ui && CW.ui.toast) CW.ui.toast(cfg.FEEDBACK_URL ? 'Could not reach the feedback service. Please try again in a moment.' : 'Feedback service is not connected in this copy.', 'warn');
+        if (mail && !box.querySelector('.cwe-mail')) { const a = el('a', 'cwe-mail', 'Send by email instead'); a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('ChemWorkbench feedback') + '&body=' + encodeURIComponent(comment); box.querySelector('.cwe-foot').prepend(a); }
+      }
+    });
+    back.appendChild(box); root.appendChild(back);
+    setTimeout(() => box.querySelector('.cwe-star').focus(), 30);
+  }
+
+  function privacyToggle() {
+    const on = !optedOut();
+    LS.set('cw.analytics', on ? 'off' : 'on');
+    if (CW.ui && CW.ui.toast) CW.ui.toast(on ? 'Anonymous usage statistics are off for this browser.' : 'Anonymous usage statistics are on. Reload to apply.', 'info');
+    syncPrivacy();
+  }
+  function syncPrivacy() { const b = document.getElementById('cwe-priv'); if (b) b.textContent = optedOut() ? 'Usage statistics: off' : 'Usage statistics: on'; }
+
+  function build() {
+    if (document.getElementById('cwe-bar')) return;
+    bar = el('div', 'cwe-bar'); bar.id = 'cwe-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Like and feedback');
+    likeBtn = el('button', 'cwe-like', heart + '<span class="cwe-n">0</span>'); likeBtn.type = 'button';
+    likeCount = likeBtn.querySelector('.cwe-n');
+    ratingEl = el('span', 'cwe-rating'); ratingEl.hidden = true;
+    fbBtn = el('button', 'cwe-fb', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg><span>Feedback</span>'); fbBtn.type = 'button';
+    likeBtn.addEventListener('click', toggleLike); fbBtn.addEventListener('click', () => { track('feedback_open', { tool: page() }); openFeedback(); });
+    bar.append(likeBtn, ratingEl, fbBtn);
+    document.body.appendChild(bar);
+    const foot = document.getElementById('cw-footer');
+    if (foot && cfg.GA_ID) {
+      const b = el('button', 'cwe-priv'); b.id = 'cwe-priv'; b.type = 'button'; b.addEventListener('click', privacyToggle); foot.appendChild(b); syncPrivacy();
+    }
+    paint(); refreshStats();
+  }
+
+  function init() {
+    /* first visit with no deep link: open the landing page */
+    if (!location.hash.replace('#', '').replace('/', '') && !LS.get('cw.seen', '')) { LS.set('cw.seen', '1'); location.hash = '#/home'; }
+    build(); loadGA();
+    const sendView = () => track('page_view', { page_title: document.title, page_location: location.href.split('#')[0] + '#/' + page(), tool: page() });
+    let last = '';
+    const onRoute = () => { const p = page(); paint(); if (p !== last) { last = p; sendView(); track('tool_open', { tool: p }); } };
+    if (CW.router && CW.router.onChange) CW.router.onChange(onRoute); else window.addEventListener('hashchange', onRoute);
+    onRoute();
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('button, a');
+      if (!b || b.closest('#cwe-bar, .cwe-back')) return;
+      const t = (b.textContent || b.getAttribute('aria-label') || '').trim().toLowerCase();
+      const m = t.match(/^(export|download|copy)[^\n]{0,30}|(pdf|png|svg|docx|mol|csv)\b/);
+      if (m && t.length < 40) track('export_action', { tool: page(), action: t.slice(0, 30) });
+    }, true);
+  }
+  CW.engage = { track, stats: () => stats, open: openFeedback, refresh: refreshStats, init };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })();
 
 </script>
