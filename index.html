@@ -59685,6 +59685,1632 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 })();
 
 </script>
+<script data-src="js/tools/whiteboard-data.js">
+/* ChemWorkbench — whiteboard-data.js                   © Dr. Maynak Pal
+ * Template library for the Whiteboard tool: rings, functional groups, amino acids, nucleobases,
+ * sugars, ligands/complexes, diagrams, orbitals, glassware and ready-made reaction schemes.
+ * Molecules are SMILES (laid out by RDKit on insertion) or hand-placed coordinates; diagrams are vector items.
+ */
+(function () {
+  'use strict';
+  const CW = window.CW;
+  if (!CW) return;
+  const L = (n, smi) => ({ n, smi });
+
+  const RINGS = [
+    L('Cyclopropane', 'C1CC1'), L('Cyclobutane', 'C1CCC1'), L('Cyclopentane', 'C1CCCC1'), L('Cyclohexane', 'C1CCCCC1'),
+    L('Cycloheptane', 'C1CCCCCC1'), L('Cyclooctane', 'C1CCCCCCC1'), L('Cyclopentadiene', 'C1=CC=CC1'), L('Cyclohexene', 'C1=CCCCC1'),
+    L('Benzene', 'c1ccccc1'), L('Naphthalene', 'c1ccc2ccccc2c1'), L('Anthracene', 'c1ccc2cc3ccccc3cc2c1'), L('Phenanthrene', 'c1ccc2c(c1)ccc1ccccc12'),
+    L('Biphenyl', 'c1ccc(cc1)-c1ccccc1'), L('Pyridine', 'c1ccncc1'), L('Pyrimidine', 'c1cncnc1'), L('Pyrazine', 'c1cnccn1'),
+    L('Pyrrole', 'c1cc[nH]c1'), L('Furan', 'c1ccoc1'), L('Thiophene', 'c1ccsc1'), L('Imidazole', 'c1c[nH]cn1'),
+    L('Pyrazole', 'c1cn[nH]c1'), L('Oxazole', 'c1cocn1'), L('Thiazole', 'c1cscn1'), L('Triazole', 'c1nnc[nH]1'),
+    L('Indole', 'c1ccc2[nH]ccc2c1'), L('Benzofuran', 'c1ccc2occc2c1'), L('Benzimidazole', 'c1ccc2[nH]cnc2c1'), L('Quinoline', 'c1ccc2ncccc2c1'),
+    L('Isoquinoline', 'c1ccc2cnccc2c1'), L('Purine', 'c1ncc2[nH]cnc2n1'), L('Piperidine', 'C1CCNCC1'), L('Piperazine', 'C1CNCCN1'),
+    L('Morpholine', 'C1COCCN1'), L('THF', 'C1CCOC1'), L('THP', 'C1CCOCC1'), L('1,4-Dioxane', 'C1COCCO1'),
+    L('1,3-Dioxolane', 'C1OCCO1'), L('Epoxide', 'C1CO1'), L('Aziridine', 'C1CN1'), L('β-Lactam', 'O=C1CCN1'),
+    L('Norbornane', 'C1CC2CCC1C2'), L('Adamantane', 'C1C2CC3CC1CC(C2)C3'), L('Steroid core', 'C1CCC2C(C1)CCC1C2CCC2CCCC12'),
+    L('18-Crown-6', 'C1COCCOCCOCCOCCOCCO1'), L('15-Crown-5', 'C1COCCOCCOCCOCCO1'), L('Porphine', 'c1cc2cc3ccc(cc4nc(cc5ccc(cc1n2)[nH]5)C=C4)n3'.replace('c1cc2cc3ccc(cc4nc(cc5ccc(cc1n2)[nH]5)C=C4)n3', 'C1=CC2=CC3=CC=C(N3)C=C4C=CC(=N4)C=C5C=CC(=N5)C=C1N2'))
+  ];
+
+  const GROUPS = {
+    Me: 'C', Et: 'CC', nPr: 'CCC', iPr: 'C(C)C', nBu: 'CCCC', iBu: 'CC(C)C', sBu: 'C(C)CC', tBu: 'C(C)(C)C', Vinyl: 'C=C', Allyl: 'CC=C', Ethynyl: 'C#C',
+    Ph: 'c1ccccc1', Bn: 'Cc1ccccc1', Cy: 'C1CCCCC1', OMe: 'OC', OEt: 'OCC', OPh: 'Oc1ccccc1', OBn: 'OCc1ccccc1', OH: 'O', SH: 'S', SMe: 'SC', NH2: 'N', NHMe: 'NC', NMe2: 'N(C)C',
+    NO2: '[N+](=O)[O-]', CN: 'C#N', CF3: 'C(F)(F)F', CCl3: 'C(Cl)(Cl)Cl', CHO: 'C=O', COMe: 'C(C)=O', COPh: 'C(=O)c1ccccc1', CO2H: 'C(=O)O', CO2Me: 'C(=O)OC', CO2Et: 'C(=O)OCC', CO2tBu: 'C(=O)OC(C)(C)C',
+    CONH2: 'C(N)=O', CONMe2: 'C(=O)N(C)C', OAc: 'OC(C)=O', NHAc: 'NC(C)=O', OBz: 'OC(=O)c1ccccc1',
+    Boc: 'C(=O)OC(C)(C)C', NHBoc: 'NC(=O)OC(C)(C)C', Cbz: 'C(=O)OCc1ccccc1', NHCbz: 'NC(=O)OCc1ccccc1', Fmoc: 'C(=O)OCC1c2ccccc2-c2ccccc12', Ac: 'C(C)=O', Bz: 'C(=O)c1ccccc1',
+    Ts: 'S(=O)(=O)c1ccc(C)cc1', Ms: 'S(C)(=O)=O', Tf: 'S(=O)(=O)C(F)(F)F', OTs: 'OS(=O)(=O)c1ccc(C)cc1', OMs: 'OS(C)(=O)=O', OTf: 'OS(=O)(=O)C(F)(F)F',
+    TMS: '[Si](C)(C)C', TES: '[Si](CC)(CC)CC', TBS: '[Si](C)(C)C(C)(C)C', TIPS: '[Si](C(C)C)(C(C)C)C(C)C', TBDPS: '[Si](c1ccccc1)(c1ccccc1)C(C)(C)C', OTBS: 'O[Si](C)(C)C(C)(C)C', OTMS: 'O[Si](C)(C)C',
+    MOM: 'COC', OMOM: 'OCOC', THP: 'C1CCCCO1', PMB: 'Cc1ccc(OC)cc1', OPMB: 'OCc1ccc(OC)cc1', Bpin: 'B1OC(C)(C)C(C)(C)O1', 'B(OH)2': 'B(O)O', SO3H: 'S(=O)(=O)O', SO2NH2: 'S(N)(=O)=O',
+    PPh2: 'P(c1ccccc1)c1ccccc1', PPh3: 'P(c1ccccc1)(c1ccccc1)c1ccccc1', 'N3': 'N=[N+]=[N-]', 'CH2OH': 'CO', 'CH2Cl': 'CCl', 'CH2Br': 'CBr', 'CH2NH2': 'CN', 'COCl': 'C(Cl)=O', 'NCO': 'N=C=O', 'NCS': 'N=C=S',
+    'CH=CH2': 'C=C', 'C≡CH': 'C#C', 'OCF3': 'OC(F)(F)F', 'SiMe3': '[Si](C)(C)C', 'F': 'F', 'Cl': 'Cl', 'Br': 'Br', 'I': 'I'
+  };
+
+  const AMINO = [
+    ['Glycine', 'NCC(=O)O'], ['Alanine', 'N[C@@H](C)C(=O)O'], ['Valine', 'N[C@@H](C(C)C)C(=O)O'], ['Leucine', 'N[C@@H](CC(C)C)C(=O)O'],
+    ['Isoleucine', 'N[C@@H]([C@@H](C)CC)C(=O)O'], ['Proline', 'OC(=O)[C@@H]1CCCN1'], ['Phenylalanine', 'N[C@@H](Cc1ccccc1)C(=O)O'],
+    ['Tryptophan', 'N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O'], ['Methionine', 'N[C@@H](CCSC)C(=O)O'], ['Serine', 'N[C@@H](CO)C(=O)O'],
+    ['Threonine', 'N[C@@H]([C@@H](C)O)C(=O)O'], ['Cysteine', 'N[C@@H](CS)C(=O)O'], ['Tyrosine', 'N[C@@H](Cc1ccc(O)cc1)C(=O)O'],
+    ['Asparagine', 'N[C@@H](CC(N)=O)C(=O)O'], ['Glutamine', 'N[C@@H](CCC(N)=O)C(=O)O'], ['Aspartic acid', 'N[C@@H](CC(=O)O)C(=O)O'],
+    ['Glutamic acid', 'N[C@@H](CCC(=O)O)C(=O)O'], ['Lysine', 'N[C@@H](CCCCN)C(=O)O'], ['Arginine', 'N[C@@H](CCCNC(N)=N)C(=O)O'], ['Histidine', 'N[C@@H](Cc1c[nH]cn1)C(=O)O']
+  ].map(a => L(a[0], a[1]));
+  /** one-letter and three-letter codes for the sequence builder */
+  const AA3 = { Gly: 'G', Ala: 'A', Val: 'V', Leu: 'L', Ile: 'I', Pro: 'P', Phe: 'F', Trp: 'W', Met: 'M', Ser: 'S', Thr: 'T', Cys: 'C', Tyr: 'Y', Asn: 'N', Gln: 'Q', Asp: 'D', Glu: 'E', Lys: 'K', Arg: 'R', His: 'H' };
+  /** side-chain SMILES in N[C@@H](R)C(=O) form; Gly has no stereo; Pro handled separately */
+  const SIDE = { G: '', A: 'C', V: 'C(C)C', L: 'CC(C)C', I: '[C@@H](C)CC', F: 'Cc1ccccc1', W: 'Cc1c[nH]c2ccccc12', M: 'CCSC', S: 'CO', T: '[C@@H](C)O', C: 'CS', Y: 'Cc1ccc(O)cc1', N: 'CC(N)=O', Q: 'CCC(N)=O', D: 'CC(=O)O', E: 'CCC(=O)O', K: 'CCCCN', R: 'CCCNC(N)=N', H: 'Cc1c[nH]cn1' };
+
+  const NUCLEO = [
+    L('Adenine', 'Nc1ncnc2[nH]cnc12'), L('Guanine', 'Nc1nc2[nH]cnc2c(=O)[nH]1'), L('Cytosine', 'Nc1cc[nH]c(=O)n1'), L('Thymine', 'Cc1c[nH]c(=O)[nH]c1=O'), L('Uracil', 'O=c1cc[nH]c(=O)[nH]1'),
+    L('Adenosine', 'Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O'), L('Guanosine', 'Nc1nc2c(ncn2[C@@H]2O[C@H](CO)[C@@H](O)[C@H]2O)c(=O)[nH]1'),
+    L('Cytidine', 'Nc1ccn([C@@H]2O[C@H](CO)[C@@H](O)[C@H]2O)c(=O)n1'), L('Thymidine', 'Cc1cn([C@H]2C[C@H](O)[C@@H](CO)O2)c(=O)[nH]c1=O'), L('Uridine', 'O=c1ccn([C@@H]2O[C@H](CO)[C@@H](O)[C@H]2O)c(=O)[nH]1'),
+    L('Deoxyadenosine', 'Nc1ncnc2c1ncn2[C@H]1C[C@H](O)[C@@H](CO)O1'), L('ATP', 'Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O'),
+    L('AMP', 'Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O'), L('Caffeine', 'Cn1cnc2c1c(=O)n(C)c(=O)n2C')
+  ];
+
+  const SUGARS = [
+    L('β-D-Glucopyranose', 'C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O'), L('α-D-Glucopyranose', 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O'),
+    L('D-Glucose (open chain)', 'C([C@H]([C@H]([C@@H]([C@H](C=O)O)O)O)O)O'), L('β-D-Galactopyranose', 'C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O'),
+    L('β-D-Mannopyranose', 'C([C@@H]1[C@H]([C@@H]([C@@H]([C@@H](O1)O)O)O)O)O'), L('β-D-Fructopyranose', 'C1[C@H]([C@@H]([C@H](C(O1)(CO)O)O)O)O'),
+    L('β-D-Ribofuranose', 'C([C@@H]1[C@H]([C@H]([C@@H](O1)O)O)O)O'), L('2-Deoxy-D-ribose', 'C1[C@@H]([C@H](O[C@H]1O)CO)O'),
+    L('D-Ribose (open chain)', 'C([C@H]([C@H]([C@@H](C=O)O)O)O)O'), L('Sucrose', 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O'),
+    L('N-Acetylglucosamine', 'CC(=O)N[C@@H]1[C@H]([C@@H]([C@H](O[C@H]1O)CO)O)O'), L('Ascorbic acid', 'C([C@@H]([C@@H]1C(=C(C(=O)O1)O)O)O)O')
+  ];
+
+  const LIGANDS = [
+    L('Acetylacetone (enol)', 'CC(=O)C=C(C)O'), L('2,2′-Bipyridine', 'c1ccnc(c1)-c1ccccn1'), L('1,10-Phenanthroline', 'c1cnc2c(c1)ccc1cccnc12'), L('Ethylenediamine', 'NCCN'),
+    L('EDTA', 'OC(=O)CN(CCN(CC(O)=O)CC(O)=O)CC(O)=O'), L('Salen', 'Oc1ccccc1C=NCCN=Cc1ccccc1O'), L('Cyclam', 'C1CNCCNCCCNCCNC1'), L('Triphenylphosphine', 'P(c1ccccc1)(c1ccccc1)c1ccccc1'),
+    L('dppe', 'c1ccc(cc1)P(CCP(c1ccccc1)c1ccccc1)c1ccccc1'), L('Cyclopentadienyl anion', '[cH-]1cccc1'), L('Terpyridine', 'c1ccc(nc1)-c1cccc(n1)-c1ccccn1'), L('DMSO', 'CS(C)=O'),
+    L('Carbon monoxide', '[C-]#[O+]'), L('Cyanide', '[C-]#N'), L('Ammonia', 'N'), L('Water', 'O'), L('Carbene (NHC) – IMes', 'Cc1cc(C)c(c(C)c1)N1C=CN(C1=[C])c1c(C)cc(C)cc1C'.replace('=[C]', '[C]'))
+  ];
+  /** hand-placed coordination geometries (coordinates in bond lengths; bond style: 0 plain, 1 wedge, 2 hash) */
+  const COMPLEX = [
+    { n: 'Octahedral ML6', mol: { a: [['M', 0, 0], ['L', 0, -1.25], ['L', 0, 1.25], ['L', -1.2, -0.45], ['L', 1.2, -0.45], ['L', -0.75, 0.7], ['L', 0.75, 0.7]], b: [[0, 1, 1, 0], [0, 2, 1, 0], [0, 3, 1, 0], [0, 4, 1, 0], [0, 5, 1, 1], [0, 6, 1, 2]] } },
+    { n: 'Square planar ML4', mol: { a: [['M', 0, 0], ['L', -1.1, 0], ['L', 1.1, 0], ['L', 0, -1.1], ['L', 0, 1.1]], b: [[0, 1, 1, 0], [0, 2, 1, 0], [0, 3, 1, 0], [0, 4, 1, 0]] } },
+    { n: 'Tetrahedral ML4', mol: { a: [['M', 0, 0], ['L', 0, -1.1], ['L', -1.0, 0.55], ['L', 1.0, 0.55], ['L', 0.3, 0.9]], b: [[0, 1, 1, 0], [0, 2, 1, 1], [0, 3, 1, 2], [0, 4, 1, 0]] } },
+    { n: 'Trigonal bipyramidal ML5', mol: { a: [['M', 0, 0], ['L', 0, -1.2], ['L', 0, 1.2], ['L', -1.1, 0.2], ['L', 1.1, 0.2], ['L', 0.35, 0.8]], b: [[0, 1, 1, 0], [0, 2, 1, 0], [0, 3, 1, 0], [0, 4, 1, 0], [0, 5, 1, 2]] } },
+    { n: 'Ferrocene', mol: { a: [['Fe', 0, 0], ['C', -0.95, -1.4], ['C', -0.35, -1.7], ['C', 0.35, -1.7], ['C', 0.95, -1.4], ['C', 0, -1.0], ['C', -0.95, 1.4], ['C', -0.35, 1.7], ['C', 0.35, 1.7], ['C', 0.95, 1.4], ['C', 0, 1.0]], b: [[1, 2, 2, 0], [2, 3, 1, 0], [3, 4, 2, 0], [4, 5, 1, 0], [5, 1, 1, 0], [6, 7, 2, 0], [7, 8, 1, 0], [8, 9, 2, 0], [9, 10, 1, 0], [10, 6, 1, 0]] } }
+  ];
+
+  /* ── vector diagram helpers: parts = [{d, f, s, w}] in local units ─────────── */
+  const P = (d, o) => Object.assign({ d, f: 'none', s: '#111', w: 1.6 }, o || {});
+  const txt = (x, y, s, o) => Object.assign({ t: 'text', x, y, s, size: 14 }, o || {});
+  const path = (parts, o) => Object.assign({ t: 'path', x: 0, y: 0, sc: 1, parts }, o || {});
+
+  const DIAGRAMS = [
+    { n: 'Energy profile (1 step)', items: [path([P('M0,0V-160M0,0H260'), P('M10,-40 C50,-40 60,-40 80,-40 C110,-40 115,-120 130,-120 C145,-120 150,-60 180,-60 C200,-60 230,-60 250,-60', { s: '#0072B2', w: 2.2 })]), txt(-6, -166, 'E', { anchor: 'end' }), txt(256, 14, 'Reaction coordinate', { anchor: 'end', size: 12 }), txt(130, -128, '‡', { anchor: 'middle' }), txt(40, -48, 'Reactants'), txt(190, -68, 'Products')] },
+    { n: 'Energy profile (2 steps)', items: [path([P('M0,0V-170M0,0H320'), P('M10,-30 C40,-30 50,-30 60,-30 C80,-30 85,-110 105,-110 C125,-110 130,-60 150,-60 C170,-60 175,-130 195,-130 C215,-130 220,-40 240,-40 C260,-40 280,-40 310,-40', { s: '#0072B2', w: 2.2 })]), txt(-6, -176, 'E', { anchor: 'end' }), txt(316, 14, 'Reaction coordinate', { anchor: 'end', size: 12 }), txt(150, -48, 'Intermediate', { anchor: 'middle', size: 12 })] },
+    { n: 'Newman projection (staggered)', items: [path([P('M-40,0a40,40 0 1,0 80,0a40,40 0 1,0 -80,0', { w: 2 }), P('M0,0V-62M0,0L53.7,31M0,0L-53.7,31', { w: 2 }), P('M0,40V62M34.6,-20L53.7,-31M-34.6,-20L-53.7,-31', { w: 2 })])] },
+    { n: 'Sawhorse projection', items: [path([P('M-30,30L30,-30', { w: 2 }), P('M-30,30L-30,75M-30,30L-70,15M-30,30L-5,62', { w: 2 }), P('M30,-30L30,-75M30,-30L70,-15M30,-30L5,-62', { w: 2 })]), txt(-30, 92, 'X', { anchor: 'middle' }), txt(-82, 14, 'Y', { anchor: 'end' }), txt(-5, 78, 'Z', { anchor: 'middle' })] },
+    { n: 'Fischer projection', items: [path([P('M0,-60V60M-45,0H45', { w: 2 })]), txt(0, -66, 'CHO', { anchor: 'middle' }), txt(0, 78, 'CH₂OH', { anchor: 'middle' }), txt(-52, 5, 'H', { anchor: 'end' }), txt(52, 5, 'OH', { anchor: 'start' })] },
+    { n: 'Haworth projection (pyranose)', items: [path([P('M-60,0L-30,-26L30,-26L60,0L30,26L-30,26Z', { w: 1.6 }), P('M-60,0L-30,26L30,26L60,0', { w: 4.2 }), P('M-30,26L30,26', { w: 4.2 })]), txt(-30, -32, 'O', { anchor: 'middle' }), txt(-62, 18, 'C4', { size: 11, anchor: 'end' }), txt(64, 16, 'C2', { size: 11 })] },
+    { n: 'MO diagram (H₂)', items: [path([P('M-130,50V-110M-136,-102L-130,-112L-124,-102'), P('M-95,-30H-55M55,-30H95M-20,-80H20M-20,20H20', { w: 2.4 }), P('M-55,-30L-20,-80M55,-30L20,-80M-55,-30L-20,20M55,-30L20,20', { w: 1, s: '#8a8f98' })]), txt(-112, -108, 'E', { anchor: 'end' }), txt(28, -76, 'σ*', { size: 13 }), txt(28, 24, 'σ', { size: 13 }), txt(-75, -38, '↑', { anchor: 'middle' }), txt(75, -38, '↓', { anchor: 'middle' }), txt(0, 14, '↑↓', { anchor: 'middle' }), txt(-75, -4, '1s', { anchor: 'middle', size: 12 }), txt(75, -4, '1s', { anchor: 'middle', size: 12 })] },
+    { n: 'Jablonski diagram', items: [path([P('M0,0H120M0,-70H120M0,-110H120M0,-175H120M0,-215H120', { w: 1.8 }), P('M20,0V-175', { s: '#0072B2', w: 2 }), P('M70,-175C75,-150 80,-135 85,-110', { s: '#999', w: 1.6 }), P('M95,-110C100,-90 100,-85 100,-70', { s: '#999', w: 1.6 }), P('M105,-70V0', { s: '#009E73', w: 2 }), P('M60,-110V0', { s: '#D55E00', w: 2 })]), txt(-6, -3, 'S₀', { anchor: 'end' }), txt(-6, -180, 'S₁', { anchor: 'end' }), txt(-6, -73, 'T₁', { anchor: 'end' })] },
+    { n: 'd-orbital splitting (octahedral)', items: [path([P('M-140,50V-110M-146,-102L-140,-112L-134,-102'), P('M-120,-30H-80', { w: 2.4 }), P('M30,-75H60M70,-75H100M10,0H40M50,0H80M90,0H120', { w: 2.4 }), P('M-80,-30L30,-75M-80,-30L10,0', { w: 1, s: '#8a8f98' }), P('M140,-72V-3M135,-66L140,-74L145,-66M135,-9L140,-1L145,-9', { w: 1.4 })]), txt(-122, -108, 'E', { anchor: 'end' }), txt(112, -71, 'eg', { size: 13 }), txt(128, 5, 't₂g', { size: 13 }), txt(150, -34, 'Δₒ', { size: 14 }), txt(-100, -38, 'free ion', { anchor: 'middle', size: 11 })] }
+  ];
+
+  /* orbitals: lobes are drawn with phase colours */
+  const BLUE = '#56B4E9', RED = '#E69F8A', LOBE = 'M0,0C-14,-12 -16,-40 0,-48C16,-40 14,-12 0,0Z';
+  const ob = (parts, label) => ({ items: [path(parts), txt(0, 78, label, { anchor: 'middle', size: 12 })] });
+  const ORBITALS = [
+    Object.assign({ n: 's orbital' }, ob([P('M-34,0a34,34 0 1,0 68,0a34,34 0 1,0 -68,0', { f: BLUE + 'aa', s: '#2b6f99', w: 1.4 })], '1s')),
+    Object.assign({ n: 'p orbital (pz)' }, ob([P(LOBE, { f: BLUE + 'aa', s: '#2b6f99' }), P('M0,0m0,0' + LOBE.replace('M0,0', 'M0,0').replace(/-?\d+(\.\d+)?/g, x => String(-x)), { f: RED + 'aa', s: '#b0553a' })], '2p')),
+    Object.assign({ n: 'p orbital (px)' }, ob([P('M0,0C-12,-14 -40,-16 -48,0C-40,16 -12,14 0,0Z', { f: BLUE + 'aa', s: '#2b6f99' }), P('M0,0C12,-14 40,-16 48,0C40,16 12,14 0,0Z', { f: RED + 'aa', s: '#b0553a' })], '2p')),
+    Object.assign({ n: 'sp³ hybrid' }, ob([P('M0,0C-18,-6 -52,-12 -62,0C-52,12 -18,6 0,0Z', { f: BLUE + 'aa', s: '#2b6f99' }), P('M0,0C8,-5 18,-5 22,0C18,5 8,5 0,0Z', { f: RED + 'aa', s: '#b0553a' })], 'sp³')),
+    Object.assign({ n: 'd orbital (dxy)' }, ob([P('M0,0C-10,-6 -30,-30 -40,-40C-30,-40 -6,-16 0,0Z', { f: BLUE + 'aa', s: '#2b6f99' }), P('M0,0C10,-6 30,-30 40,-40C30,-40 6,-16 0,0Z', { f: RED + 'aa', s: '#b0553a' }), P('M0,0C-10,6 -30,30 -40,40C-30,40 -6,16 0,0Z', { f: RED + 'aa', s: '#b0553a' }), P('M0,0C10,6 30,30 40,40C30,40 6,16 0,0Z', { f: BLUE + 'aa', s: '#2b6f99' })], '3d')),
+    Object.assign({ n: 'd orbital (dz²)' }, ob([P(LOBE.replace(/-?\d+(\.\d+)?/g, x => String(+x * 1.1)), { f: BLUE + 'aa', s: '#2b6f99' }), P('M0,0' + LOBE.slice(4).replace(/-?\d+(\.\d+)?/g, x => String(-x * 1.1)), { f: BLUE + 'aa', s: '#2b6f99' }), P('M-34,0C-34,-8 34,-8 34,0C34,8 -34,8 -34,0Z', { f: RED + 'aa', s: '#b0553a' })], '3d z²')),
+    { n: 'σ bond (head-on overlap)', items: [path([P('M-5,0C-20,-30 -70,-30 -70,0C-70,30 -20,30 -5,0Z', { f: BLUE + '88', s: '#2b6f99' }), P('M5,0C20,-30 70,-30 70,0C70,30 20,30 5,0Z', { f: BLUE + '88', s: '#2b6f99' })]), txt(0, 56, 'σ bond', { anchor: 'middle', size: 12 })] },
+    { n: 'π bond (side-on overlap)', items: [path([P('M-40,-6C-30,-34 30,-34 40,-6C30,-14 -30,-14 -40,-6Z', { f: BLUE + 'aa', s: '#2b6f99' }), P('M-40,6C-30,34 30,34 40,6C30,14 -30,14 -40,6Z', { f: RED + 'aa', s: '#b0553a' })]), txt(0, 56, 'π bond', { anchor: 'middle', size: 12 })] }
+  ];
+
+  const G = (parts, label, w) => ({ items: [path(parts), txt(w || 50, 0, label, { anchor: 'middle', size: 12, dy: 1 })] });
+  const GLASS = [
+    Object.assign({ n: 'Round-bottom flask' }, G([P('M38,0H62V30C95,45 100,70 100,85C100,110 80,125 50,125C20,125 0,110 0,85C0,70 5,45 38,30Z', { w: 2 }), P('M5,92C25,100 75,100 95,92', { s: '#56B4E9' })], 'RBF', 50)),
+    Object.assign({ n: 'Erlenmeyer flask' }, G([P('M38,0H62V36L100,112Q104,122 94,122H6Q-4,122 0,112L38,36Z', { w: 2 }), P('M14,88L86,88', { s: '#56B4E9' })], 'Erlenmeyer', 50)),
+    Object.assign({ n: 'Beaker' }, G([P('M0,0V112Q0,122 10,122H90Q100,122 100,112V0', { w: 2 }), P('M-4,0H104', { w: 2 }), P('M3,70H97', { s: '#56B4E9' })], 'Beaker', 50)),
+    Object.assign({ n: 'Volumetric flask' }, G([P('M44,0H56V62C95,72 100,110 100,138C100,158 80,168 50,168C20,168 0,158 0,138C0,110 5,72 44,62Z', { w: 2 }), P('M42,32H58')], 'Vol. flask', 50)),
+    Object.assign({ n: 'Test tube' }, G([P('M0,0V100A20,20 0 0 0 40,100V0', { w: 2 }), P('M-3,0H43', { w: 2 }), P('M2,70H38', { s: '#56B4E9' })], 'Test tube', 20)),
+    Object.assign({ n: 'Separatory funnel' }, G([P('M40,0H60V14C100,42 100,86 56,150V178H44V150C0,86 0,42 40,14Z', { w: 2 }), P('M30,164H70M50,150V178', { w: 2 }), P('M14,78H86', { s: '#56B4E9' })], 'Sep. funnel', 50)),
+    Object.assign({ n: 'Büchner funnel' }, G([P('M0,0H110L68,52V80H42V52Z', { w: 2 }), P('M10,10H100M20,20H90', { s: '#999', w: 1 })], 'Büchner', 55)),
+    Object.assign({ n: 'Liebig condenser' }, G([P('M0,10H170V42H0Z', { w: 2 }), P('M0,22H170V30H0Z', { w: 1.4 }), P('M20,42V60M150,10V-8', { w: 2 }), P('M-14,22H0M170,22H184', { w: 1.4 })], 'Condenser', 85)),
+    Object.assign({ n: 'Reflux setup' }, G([P('M38,150H62V180C95,195 100,215 100,225C100,248 80,262 50,262C20,262 0,248 0,225C0,215 5,195 38,180Z', { w: 2 }), P('M30,0H70V150H30Z', { w: 2 }), P('M40,12H60V138H40Z', { w: 1.2 }), P('M30,40H8M70,110H92', { w: 2 }), P('M5,230C25,238 75,238 95,230', { s: '#56B4E9' })], 'Reflux', 50)),
+    Object.assign({ n: 'TLC plate' }, G([P('M0,0H70V120H0Z', { w: 2, f: '#f6f3ea' }), P('M0,100H70', { s: '#999', w: 1 }), P('M0,18H70', { s: '#999', w: 1 }), P('M15,100m-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0M35,100m-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0M55,100m-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0', { f: '#7a5', s: '#7a5', w: 1 }), P('M15,60m-6,0a6,6 0 1,0 12,0a6,6 0 1,0 -12,0M55,40m-6,0a6,6 0 1,0 12,0a6,6 0 1,0 -12,0', { f: '#9be', s: '#59b', w: 1 })], 'TLC', 35))
+  ];
+  GLASS.forEach(g => { g.items[0].parts.forEach(p => { if (p.d0 !== undefined) delete p.d0; }); });
+
+  /** named reactions: reactants and products (SMILES), conditions above/below the arrow */
+  const RXN = [
+    { n: 'Diels–Alder', r: ['C=CC=C', 'C=C'], p: ['C1=CCCCC1'], above: 'Δ' },
+    { n: 'SN2 (Williamson)', r: ['CCO', 'CBr'], p: ['CCOC'], above: 'NaH', below: 'THF' },
+    { n: 'Suzuki coupling', r: ['Brc1ccccc1', 'OB(O)c1ccc(C)cc1'], p: ['Cc1ccc(cc1)-c1ccccc1'], above: 'Pd(PPh₃)₄, K₂CO₃', below: 'toluene/H₂O, 80 °C' },
+    { n: 'Heck reaction', r: ['Brc1ccccc1', 'C=CC(=O)OC'], p: ['COC(=O)/C=C/c1ccccc1'], above: 'Pd(OAc)₂, PPh₃', below: 'Et₃N, DMF' },
+    { n: 'Sonogashira coupling', r: ['Ic1ccccc1', 'C#CC'], p: ['CC#Cc1ccccc1'], above: 'Pd(PPh₃)₂Cl₂, CuI', below: 'Et₃N' },
+    { n: 'Wittig olefination', r: ['O=Cc1ccccc1', 'CC=P(c1ccccc1)(c1ccccc1)c1ccccc1'], p: ['C/C=C/c1ccccc1'], above: 'THF' },
+    { n: 'Grignard addition', r: ['O=C(C)C', '[Mg](Br)C'], p: ['CC(C)(C)O'], above: '1. Et₂O', below: '2. H₃O⁺' },
+    { n: 'Aldol condensation', r: ['O=Cc1ccccc1', 'CC(C)=O'], p: ['O=C(C)/C=C/c1ccccc1'], above: 'NaOH, EtOH', below: 'Δ' },
+    { n: 'Fischer esterification', r: ['CC(=O)O', 'OCC'], p: ['CC(=O)OCC'], above: 'H₂SO₄ (cat.)', below: 'Δ', eq: true },
+    { n: 'Friedel–Crafts acylation', r: ['c1ccccc1', 'CC(=O)Cl'], p: ['CC(=O)c1ccccc1'], above: 'AlCl₃' },
+    { n: 'Amide coupling', r: ['OC(=O)c1ccccc1', 'NCc1ccccc1'], p: ['O=C(NCc1ccccc1)c1ccccc1'], above: 'EDC, HOBt', below: 'DIPEA, DMF' },
+    { n: 'Reductive amination', r: ['O=Cc1ccccc1', 'NC'], p: ['CNCc1ccccc1'], above: 'NaBH(OAc)₃', below: 'DCE, AcOH' },
+    { n: 'Hydrogenation', r: ['C=Cc1ccccc1'], p: ['CCc1ccccc1'], above: 'H₂, Pd/C', below: 'EtOH' },
+    { n: 'Epoxidation (mCPBA)', r: ['C1CCC=CC1'], p: ['C1CCC2OC2C1'], above: 'mCPBA', below: 'CH₂Cl₂' },
+    { n: 'Dihydroxylation', r: ['C1CCC=CC1'], p: ['O[C@@H]1CCCC[C@H]1O'], above: 'OsO₄ (cat.), NMO', below: 'acetone/H₂O' },
+    { n: 'Click reaction (CuAAC)', r: ['C#Cc1ccccc1', '[N-]=[N+]=NCc1ccccc1'], p: ['c1ccc(cc1)Cn1cc(nn1)-c1ccccc1'], above: 'CuSO₄, Na ascorbate', below: 't-BuOH/H₂O' },
+    { n: 'Claisen condensation', r: ['CC(=O)OCC', 'CC(=O)OCC'], p: ['CC(=O)CC(=O)OCC'], above: '1. NaOEt', below: '2. H₃O⁺' },
+    { n: 'Michael addition', r: ['C=CC(C)=O', 'O=C(OCC)CC(=O)OCC'], p: ['CCOC(=O)C(C(=O)OCC)CCC(C)=O'], above: 'NaOEt', below: 'EtOH' },
+    { n: 'Ester hydrolysis', r: ['CC(=O)OCC'], p: ['CC(=O)O', 'CCO'], above: 'NaOH, H₂O', below: 'then H₃O⁺' },
+    { n: 'Oxidation of alcohol (PCC)', r: ['OCc1ccccc1'], p: ['O=Cc1ccccc1'], above: 'PCC', below: 'CH₂Cl₂' }
+  ];
+
+  /** arrows / reaction furniture that can be dropped as-is */
+  const ARROWS = [
+    { n: 'Reaction arrow', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 120, y2: 0, k: 'fwd', a: '', b: '' }] },
+    { n: 'Arrow with conditions', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 150, y2: 0, k: 'fwd', a: 'reagent', b: 'solvent, Δ' }] },
+    { n: 'Equilibrium arrows', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 120, y2: 0, k: 'eq', a: '', b: '' }] },
+    { n: 'Resonance arrow', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 120, y2: 0, k: 'res', a: '', b: '' }] },
+    { n: 'Retrosynthetic arrow', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 120, y2: 0, k: 'retro', a: '', b: '' }] },
+    { n: 'No reaction', items: [{ t: 'arrow', x1: 0, y1: 0, x2: 120, y2: 0, k: 'nr', a: '', b: '' }] },
+    { n: 'Curly arrow (pair)', items: [{ t: 'curly', p: [0, 0], c: [40, -50], q: [80, 0], half: false }] },
+    { n: 'Fish-hook (radical)', items: [{ t: 'curly', p: [0, 0], c: [40, -50], q: [80, 0], half: true }] },
+    { n: 'Square brackets', items: [{ t: 'bracket', x: 0, y: 0, w: 140, h: 90, s: 'n' }] },
+    { n: 'Plus sign', items: [{ t: 'plus', x: 0, y: 0 }] },
+    { n: 'Dashed box', items: [{ t: 'shape', k: 'dash', x: 0, y: 0, w: 160, h: 100 }] }
+  ];
+
+  CW.wbData = {
+    cats: [
+      { id: 'rings', name: 'Rings', items: RINGS.map(x => Object.assign({ cat: 'rings' }, x)) },
+      { id: 'groups', name: 'Groups', items: Object.keys(GROUPS).map(k => ({ cat: 'groups', n: k, smi: GROUPS[k], group: true })) },
+      { id: 'amino', name: 'Amino acids', items: AMINO.map(x => Object.assign({ cat: 'amino' }, x)) },
+      { id: 'nucleo', name: 'Nucleotides', items: NUCLEO.map(x => Object.assign({ cat: 'nucleo' }, x)) },
+      { id: 'sugars', name: 'Sugars', items: SUGARS.map(x => Object.assign({ cat: 'sugars' }, x)) },
+      { id: 'complexes', name: 'Complexes', items: COMPLEX.map(x => Object.assign({ cat: 'complexes' }, x)).concat(LIGANDS.map(x => Object.assign({ cat: 'complexes' }, x))) },
+      { id: 'diagrams', name: 'Diagrams', items: DIAGRAMS.map(x => Object.assign({ cat: 'diagrams' }, x)) },
+      { id: 'orbitals', name: 'Orbitals', items: ORBITALS.map(x => Object.assign({ cat: 'orbitals' }, x)) },
+      { id: 'instruments', name: 'Instruments', items: GLASS.map(x => Object.assign({ cat: 'instruments' }, x)) },
+      { id: 'reactions', name: 'Reactions', items: RXN.map(x => Object.assign({ cat: 'reactions', rxn: true }, x)).concat(ARROWS.map(x => Object.assign({ cat: 'reactions' }, x))) }
+    ],
+    GROUPS, AA3, SIDE
+  };
+})();
+
+</script>
+<script data-src="js/tools/whiteboard.js">
+/* ChemWorkbench — whiteboard.js                        © Dr. Maynak Pal
+ * Tool 'whiteboard': a page-based drawing board for chemistry figures (structures, reaction schemes,
+ * curly arrows, diagrams, orbitals, glassware) with a template library, structure info and figure export.
+ * Model: pages { atoms, bonds, items }. Atoms/bonds form molecules; items are text, arrows, curly arrows,
+ * brackets, shapes and vector paths. All drawing is SVG so figures export as vectors.
+ */
+(function () {
+  'use strict';
+  const CW = window.CW;
+  if (!CW) return;
+  const el = (...a) => CW.ui.el(...a);
+  const NS = 'http://www.w3.org/2000/svg';
+  const BL = 40, INK = '#15181d', PAGE_W = 1600, PAGE_H = 1000;
+  const PALETTE = [['#15181d', 'Black'], ['#E69F00', 'Orange'], ['#56B4E9', 'Sky blue'], ['#009E73', 'Bluish green'], ['#F0E442', 'Yellow'], ['#0072B2', 'Blue'], ['#D55E00', 'Vermilion'], ['#CC79A7', 'Reddish purple']];
+  const VALS = { C: [4], N: [3, 5], O: [2], S: [2, 4, 6], P: [3, 5], F: [1], Cl: [1, 3, 5, 7], Br: [1, 3, 5], I: [1, 3, 5, 7], B: [3], Si: [4], H: [1], Se: [2, 4, 6], As: [3, 5], Li: [1], Na: [1], K: [1], Mg: [2], Al: [3] };
+  const ELEMS = new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Rb Sr Zr Mo Ru Rh Pd Ag Cd In Sn Sb Te I Cs Ba La Ce Pt Au Hg Tl Pb Bi U'.split(' '));
+  const SYM = ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe', 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi'];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const f1 = n => Math.round(n * 10) / 10;
+
+  /* ══ state ══════════════════════════════════════════════════════════════ */
+  const S = {
+    doc: null, pi: 0, tool: 'select', opt: { n: 6, el: 'C', arrow: 'fwd', shape: 'rect', half: false, flip: false, charge: 1, bz: true, col: null, grid: true, snap: true, page: true },
+    sel: { a: new Set(), i: new Set() }, view: { tx: 40, ty: 40, z: 0.8 }, hover: null, drag: null, undo: [], redo: [], clip: null, casc: 0, space: false, buf: '', bufT: 0, ptr: { x: 0, y: 0 },
+    ctx: null, ui: {}, info: { only: false }, tcache: new Map(), lay: new Map()
+  };
+  const newPage = n => ({ name: n || 'Page 1', atoms: [], bonds: [], items: [], nid: 1 });
+  const pg = () => S.doc.pages[S.pi];
+  const nid = () => pg().nid++;
+
+  function reindex() {
+    const p = pg(), amap = new Map(), adj = new Map();
+    p.atoms.forEach(a => { amap.set(a.id, a); adj.set(a.id, []); });
+    p.bonds = p.bonds.filter(b => amap.has(b.a) && amap.has(b.b) && b.a !== b.b);
+    p.bonds.forEach(b => { adj.get(b.a).push({ n: b.b, b }); adj.get(b.b).push({ n: b.a, b }); });
+    S.ctx = { atoms: p.atoms, bonds: p.bonds, items: p.items, amap, adj };
+  }
+  const C = () => S.ctx;
+
+  /* ══ undo / persistence ═════════════════════════════════════════════════ */
+  function snap() { S.undo.push(JSON.stringify(S.doc)); if (S.undo.length > 120) S.undo.shift(); S.redo = []; }
+  function restore(json) { S.doc = JSON.parse(json); S.pi = Math.min(S.pi, S.doc.pages.length - 1); S.sel = { a: new Set(), i: new Set() }; changed(true); }
+  function undo() { if (!S.undo.length) return; S.redo.push(JSON.stringify(S.doc)); restore(S.undo.pop()); }
+  function redo() { if (!S.redo.length) return; S.undo.push(JSON.stringify(S.doc)); restore(S.redo.pop()); }
+  let saveT = 0;
+  function changed(noSnap) {
+    reindex(); render(); refreshPanels();
+    clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('cw.wb.draft', JSON.stringify(S.doc)); } catch (_) { /* optional */ } }, 400);
+  }
+  function mutate(fn) { snap(); fn(); changed(); }
+
+  /* ══ geometry ═══════════════════════════════════════════════════════════ */
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function segDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    let t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+  const norm = a => { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; };
+  const qpt = (p, c, q, t) => [(1 - t) * (1 - t) * p[0] + 2 * (1 - t) * t * c[0] + t * t * q[0], (1 - t) * (1 - t) * p[1] + 2 * (1 - t) * t * c[1] + t * t * q[1]];
+
+  /* ══ chemistry helpers ══════════════════════════════════════════════════ */
+  function used(id) { return C().adj.get(id).reduce((s, x) => s + x.b.o, 0); }
+  function implH(a) {
+    const v = VALS[a.el]; if (!v || a.lbl) return 0;
+    const c = a.chg || 0, u = used(a.id);
+    const adj = a.el === 'C' ? -Math.abs(c) : (a.el === 'B' || a.el === 'Al') ? -c : c;
+    for (const x of v) if (x + adj >= u) return Math.max(0, x + adj - u);
+    return 0;
+  }
+  function maxVal(a) {
+    const v = VALS[a.el]; if (!v) return 99;
+    const c = a.chg || 0, adj = a.el === 'C' ? -Math.abs(c) : (a.el === 'B' || a.el === 'Al') ? -c : c;
+    return Math.max.apply(null, v) + adj;
+  }
+  function labelShown(a) { return a.el !== 'C' || !!a.lbl || !!a.chg || C().adj.get(a.id).length === 0; }
+  function side(a) { const n = C().adj.get(a.id); let s = 0; n.forEach(x => { s += C().amap.get(x.n).x - a.x; }); return s > 1 ? -1 : 1; } // +1: text extends to the right
+
+  function comp(id) {
+    const seen = new Set([id]), q = [id];
+    while (q.length) { const c = q.pop(); for (const x of C().adj.get(c) || []) if (!seen.has(x.n)) { seen.add(x.n); q.push(x.n); } }
+    return seen;
+  }
+  function components() {
+    const seen = new Set(), out = [];
+    C().atoms.forEach(a => { if (!seen.has(a.id)) { const c = comp(a.id); c.forEach(i => seen.add(i)); out.push(c); } });
+    return out;
+  }
+  /** direction (radians) in which a new substituent should be added to atom a */
+  function growDir(a) {
+    const n = C().adj.get(a.id).map(x => { const o = C().amap.get(x.n); return norm(Math.atan2(o.y - a.y, o.x - a.x)); });
+    if (!n.length) return -Math.PI / 6;
+    if (n.length === 1) {
+      const t = n[0], c1 = t + Math.PI - Math.PI / 3, c2 = t + Math.PI + Math.PI / 3;
+      const nb = C().adj.get(a.id)[0].n, other = C().adj.get(nb).filter(x => x.n !== a.id);
+      if (other.length === 1) { // zig-zag: turn opposite to the previous turn
+        const o = C().amap.get(other[0].n), nbA = C().amap.get(nb);
+        const cross = (nbA.x - o.x) * (a.y - nbA.y) - (nbA.y - o.y) * (a.x - nbA.x);
+        return cross > 0 ? c2 : c1;
+      }
+      const test = c => { const p = { x: a.x + BL * Math.cos(c), y: a.y + BL * Math.sin(c) }; return Math.min.apply(null, C().atoms.filter(q => q !== a).map(q => dist(p, q)).concat([999])); };
+      return test(c1) >= test(c2) ? c1 : c2;
+    }
+    n.sort((x, y) => x - y);
+    let best = 0, bd = 0;
+    for (let i = 0; i < n.length; i++) { const nx = i + 1 < n.length ? n[i + 1] : n[0] + 2 * Math.PI, gap = nx - n[i]; if (gap > bd) { bd = gap; best = n[i] + gap / 2; } }
+    return best;
+  }
+  function snapAng(ang, free) { if (free) return ang; const st = Math.PI / 6; return Math.round(ang / st) * st; }
+
+  /* ══ edit primitives ════════════════════════════════════════════════════ */
+  function atomAt(x, y, tol) {
+    tol = tol || 9; let best = null, bd = tol;
+    C().atoms.forEach(a => { const d = Math.hypot(a.x - x, a.y - y); if (d < bd) { bd = d; best = a; } });
+    return best;
+  }
+  function addAtom(x, y, elx, merge) {
+    if (merge !== false) { const ex = atomAt(x, y, 8); if (ex) return ex; }
+    const a = { id: nid(), x, y, el: elx || 'C' }; if (S.opt.col) a.col = S.opt.col;
+    pg().atoms.push(a); C().atoms = pg().atoms; C().amap.set(a.id, a); C().adj.set(a.id, []);
+    return a;
+  }
+  function addBond(a, b, o, st) {
+    if (a.id === b.id) return null;
+    const ex = C().bonds.find(x => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id));
+    if (ex) return ex;
+    const bd = { id: nid(), a: a.id, b: b.id, o: o || 1, st: st || 0 }; if (S.opt.col) bd.col = S.opt.col;
+    pg().bonds.push(bd); C().bonds = pg().bonds; C().adj.get(a.id).push({ n: b.id, b: bd }); C().adj.get(b.id).push({ n: a.id, b: bd });
+    return bd;
+  }
+  function removeAtoms(ids) {
+    const p = pg(); p.atoms = p.atoms.filter(a => !ids.has(a.id)); p.bonds = p.bonds.filter(b => !ids.has(b.a) && !ids.has(b.b));
+  }
+  function ringFrom(n, cx, cy, startAng, arom) {
+    const r = BL / (2 * Math.sin(Math.PI / n)), at = [];
+    for (let i = 0; i < n; i++) { const t = startAng + i * 2 * Math.PI / n; at.push(addAtom(cx + r * Math.cos(t), cy + r * Math.sin(t), 'C')); }
+    const bs = at.map((a, i) => { const b = at[(i + 1) % n]; const had = C().bonds.find(x => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id)); return { a, b, had }; });
+    let off = 0; // choose the Kekulé phase compatible with an existing shared edge
+    if (arom) { const k = bs.findIndex(e => e.had); if (k >= 0) off = ((bs[k].had.o === 2) ? 0 : 1) - (k % 2) ; off = ((off % 2) + 2) % 2; }
+    bs.forEach((e, i) => { if (!e.had) addBond(e.a, e.b, arom && ((i + off) % 2 === 0) ? 2 : 1, 0); });
+    return at;
+  }
+  function ringAtAtom(a, n, arom) {
+    const dir = growDir(a), r = BL / (2 * Math.sin(Math.PI / n));
+    const cx = a.x + r * Math.cos(dir), cy = a.y + r * Math.sin(dir);
+    return ringFrom(n, cx, cy, Math.atan2(a.y - cy, a.x - cx), arom);
+  }
+  function ringOnBond(b, n, arom) {
+    const A = C().amap.get(b.a), B = C().amap.get(b.b), mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const ang = Math.atan2(B.y - A.y, B.x - A.x), ap = BL / (2 * Math.tan(Math.PI / n));
+    const cand = [1, -1].map(s => ({ s, cx: mx + s * ap * Math.cos(ang + Math.PI / 2), cy: my + s * ap * Math.sin(ang + Math.PI / 2) }));
+    cand.forEach(c => { c.pen = C().atoms.reduce((m, q) => m + (Math.hypot(q.x - c.cx, q.y - c.cy) < BL * 0.9 ? 1 : 0), 0); });
+    cand.sort((p, q) => p.pen - q.pen);
+    const c = cand[0];
+    return ringFrom(n, c.cx, c.cy, Math.atan2(A.y - c.cy, A.x - c.cx) - (c.s > 0 ? 0 : 0), arom);
+  }
+  function ringAt(x, y, n, arom) { return ringFrom(n, x, y, -Math.PI / 2, arom); }
+
+  /* ══ layouts from RDKit (SMILES / molblock) ═════════════════════════════ */
+  function parseMb(mb) {
+    const L = mb.split('\n'), nA = parseInt(L[3].slice(0, 3), 10), nB = parseInt(L[3].slice(3, 6), 10);
+    const atoms = [], bonds = [];
+    for (let i = 0; i < nA; i++) { const t = L[4 + i].trim().split(/\s+/); atoms.push({ el: t[3], x: parseFloat(t[0]), y: -parseFloat(t[1]), chg: 0 }); }
+    for (let i = 0; i < nB; i++) { const t = L[4 + nA + i].trim().split(/\s+/).map(Number); bonds.push({ a: t[0] - 1, b: t[1] - 1, o: t[2] >= 4 ? 1 : t[2], st: t[3] === 1 ? 1 : t[3] === 6 ? 2 : 0 }); }
+    L.forEach(l => { if (l.startsWith('M  CHG')) { const t = l.trim().split(/\s+/); for (let k = 3; k + 1 < t.length; k += 2) atoms[+t[k] - 1].chg = +t[k + 1]; } });
+    return norm2(atoms, bonds);
+  }
+  function norm2(atoms, bonds) {
+    let sum = 0, n = 0; bonds.forEach(b => { sum += Math.hypot(atoms[b.a].x - atoms[b.b].x, atoms[b.a].y - atoms[b.b].y); n++; });
+    const k = n ? BL / (sum / n) : 1;
+    const cx = atoms.reduce((s, a) => s + a.x, 0) / (atoms.length || 1), cy = atoms.reduce((s, a) => s + a.y, 0) / (atoms.length || 1);
+    atoms.forEach(a => { a.x = (a.x - cx) * k; a.y = (a.y - cy) * k; });
+    return { atoms, bonds };
+  }
+  async function layoutSmiles(smi) {
+    if (S.lay.has(smi)) return JSON.parse(S.lay.get(smi));
+    const R = await CW.libs.need('rdkit');
+    const m = R.get_mol(smi);
+    if (!m) throw new Error('Cannot read "' + smi + '"');
+    let mb; try { if (m.set_new_coords) m.set_new_coords(); mb = m.get_molblock(); } finally { m.delete(); }
+    const lay = parseMb(mb);
+    S.lay.set(smi, JSON.stringify(lay));
+    return lay;
+  }
+  /** add a layout to the page centred on (cx,cy); returns new atom ids */
+  function placeLayout(lay, cx, cy) {
+    const ids = [], map = [];
+    lay.atoms.forEach((a, i) => { const n = addAtom(cx + a.x, cy + a.y, a.el, false); if (a.chg) n.chg = a.chg; map[i] = n; ids.push(n.id); });
+    lay.bonds.forEach(b => addBond(map[b.a], map[b.b], b.o, b.st));
+    return ids;
+  }
+  /** attach fragment lay to host atom: atom 0 of the fragment bonds to host (or becomes `into` when given) */
+  function attachLayout(lay, host, into) {
+    const dir = host ? growDir(host) : 0, a0 = lay.atoms[0];
+    let vx = 0, vy = 0; lay.atoms.forEach((a, i) => { if (i) { vx += a.x - a0.x; vy += a.y - a0.y; } });
+    const rot = (lay.atoms.length > 1 ? dir - Math.atan2(vy, vx) : 0), c = Math.cos(rot), s = Math.sin(rot);
+    const base = into ? { x: into.x, y: into.y } : { x: host.x + BL * Math.cos(dir), y: host.y + BL * Math.sin(dir) };
+    const map = [], ids = [];
+    lay.atoms.forEach((a, i) => {
+      const dx = a.x - a0.x, dy = a.y - a0.y, x = base.x + dx * c - dy * s, y = base.y + dx * s + dy * c;
+      if (i === 0 && into) { into.el = a.el; if (a.chg) into.chg = a.chg; delete into.lbl; map[0] = into; }
+      else { const n = addAtom(x, y, a.el, false); if (a.chg) n.chg = a.chg; map[i] = n; ids.push(n.id); }
+    });
+    if (!into) ids.unshift(map[0].id);
+    lay.bonds.forEach(b => addBond(map[b.a], map[b.b], b.o, b.st));
+    if (!into) addBond(host, map[0], 1, 0);
+    return ids;
+  }
+  async function expandAbbrevs(sel) {
+    const G = CW.wbData.GROUPS; let n = 0;
+    for (const a of C().atoms.slice()) {
+      if (!a.lbl || (sel && !S.sel.a.has(a.id))) continue;
+      const smi = G[a.lbl]; if (!smi) continue;
+      const lay = await layoutSmiles(smi);
+      const nb = C().adj.get(a.id);
+      if (nb.length) { const o = C().amap.get(nb[0].n); const ang = Math.atan2(a.y - o.y, a.x - o.x); a.__dir = ang; }
+      attachLayoutInto(lay, a); n++;
+    }
+    return n;
+  }
+  function attachLayoutInto(lay, a) {
+    const nb = C().adj.get(a.id)[0], ref = nb ? C().amap.get(nb.n) : null, dir = ref ? Math.atan2(a.y - ref.y, a.x - ref.x) : 0, a0 = lay.atoms[0];
+    let vx = 0, vy = 0; lay.atoms.forEach((q, i) => { if (i) { vx += q.x - a0.x; vy += q.y - a0.y; } });
+    const rot = lay.atoms.length > 1 ? dir - Math.atan2(vy, vx) : 0, c = Math.cos(rot), s = Math.sin(rot), map = [];
+    lay.atoms.forEach((q, i) => {
+      if (i === 0) { a.el = q.el; if (q.chg) a.chg = q.chg; delete a.lbl; delete a.__dir; map[0] = a; return; }
+      const dx = q.x - a0.x, dy = q.y - a0.y; const n = addAtom(a.x + dx * c - dy * s, a.y + dx * s + dy * c, q.el, false); if (q.chg) n.chg = q.chg; map[i] = n;
+    });
+    lay.bonds.forEach(b => addBond(map[b.a], map[b.b], b.o, b.st));
+  }
+
+  /* ══ rendering ══════════════════════════════════════════════════════════ */
+  const colOf = o => o.col || INK;
+  function ringSideSign(ctx, b) {
+    const A = ctx.amap.get(b.a), B = ctx.amap.get(b.b), dx = B.x - A.x, dy = B.y - A.y;
+    // shortest cycle through the bond (BFS ignoring the bond itself)
+    const prev = new Map([[b.a, null]]); let q = [b.a], found = false;
+    for (let d = 0; d < 7 && !found && q.length; d++) {
+      const nq = [];
+      for (const u of q) for (const x of ctx.adj.get(u)) {
+        if (x.b === b || prev.has(x.n)) continue; prev.set(x.n, u);
+        if (x.n === b.b) { found = true; break; } nq.push(x.n);
+      }
+      q = nq;
+    }
+    const cross = (p) => dx * (p.y - A.y) - dy * (p.x - A.x);
+    if (found) { let s = 0, u = b.b; while (u !== null) { s += cross(ctx.amap.get(u)); u = prev.get(u); } return s > 0 ? 1 : -1; }
+    let pos = 0, neg = 0;
+    [[b.a, b.b], [b.b, b.a]].forEach(pr => ctx.adj.get(pr[0]).forEach(x => { if (x.n === pr[1]) return; const c = cross(ctx.amap.get(x.n)); if (c > 0) pos++; else if (c < 0) neg++; }));
+    return pos > neg ? 1 : neg > pos ? -1 : 0;
+  }
+  function labelOf(ctx, a) {
+    const deg = ctx.adj.get(a.id).length;
+    if (!(a.el !== 'C' || a.lbl || a.chg || deg === 0)) return null;
+    let h = 0; { const v = VALS[a.el]; if (v && !a.lbl) { const u = ctx.adj.get(a.id).reduce((s, x) => s + x.b.o, 0), c = a.chg || 0, adj = a.el === 'C' ? -Math.abs(c) : (a.el === 'B' || a.el === 'Al') ? -c : c; for (const x of v) if (x + adj >= u) { h = Math.max(0, x + adj - u); break; } } }
+    let sx = 0; ctx.adj.get(a.id).forEach(x => { sx += ctx.amap.get(x.n).x - a.x; });
+    return { h, right: sx <= 1 };
+  }
+  function bondSvg(ctx, b, hl) {
+    const A = ctx.amap.get(b.a), B = ctx.amap.get(b.b), dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const ga = labelOf(ctx, A) ? 9 : 0, gb = labelOf(ctx, B) ? 9 : 0;
+    const x1 = A.x + ux * ga, y1 = A.y + uy * ga, x2 = B.x - ux * gb, y2 = B.y - uy * gb, col = colOf(b), sw = 1.7;
+    const ln = (ax, ay, bx, by, w) => '<line x1="' + f1(ax) + '" y1="' + f1(ay) + '" x2="' + f1(bx) + '" y2="' + f1(by) + '" stroke="' + col + '" stroke-width="' + (w || sw) + '" stroke-linecap="round"/>';
+    let s = '';
+    if (b.st === 1) { s = '<polygon points="' + f1(x1) + ',' + f1(y1) + ' ' + f1(x2 + nx * 3.6) + ',' + f1(y2 + ny * 3.6) + ' ' + f1(x2 - nx * 3.6) + ',' + f1(y2 - ny * 3.6) + '" fill="' + col + '"/>'; }
+    else if (b.st === 2) { for (let i = 1; i <= 7; i++) { const t = i / 7.5, w = 0.5 + 3.2 * t, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t; s += ln(px + nx * w, py + ny * w, px - nx * w, py - ny * w, 1.4); } }
+    else if (b.st === 4) { s = ln(x1, y1, x2, y2, 4.2); }
+    else if (b.st === 5) { s = '<line x1="' + f1(x1) + '" y1="' + f1(y1) + '" x2="' + f1(x2) + '" y2="' + f1(y2) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="5 4"/>'; }
+    else if (b.o === 1) s = ln(x1, y1, x2, y2);
+    else if (b.o === 2) {
+      const sd = ringSideSign(ctx, b);
+      if (sd === 0) s = ln(x1 + nx * 2.7, y1 + ny * 2.7, x2 + nx * 2.7, y2 + ny * 2.7) + ln(x1 - nx * 2.7, y1 - ny * 2.7, x2 - nx * 2.7, y2 - ny * 2.7);
+      else { const o = 5.2 * sd, ins = Math.min(7, len * 0.18); s = ln(x1, y1, x2, y2) + ln(x1 + ux * ins + nx * o, y1 + uy * ins + ny * o, x2 - ux * ins + nx * o, y2 - uy * ins + ny * o); }
+    } else if (b.o >= 3) s = ln(x1, y1, x2, y2) + ln(x1 + nx * 4.4, y1 + ny * 4.4, x2 + nx * 4.4, y2 + ny * 4.4) + ln(x1 - nx * 4.4, y1 - ny * 4.4, x2 - nx * 4.4, y2 - ny * 4.4);
+    return s;
+  }
+  function textMarkup(str, size) {
+    // chemical mini-markup: digits after a letter or ")" are subscripts; ^x superscript; _x subscript
+    const out = []; let i = 0, prev = '';
+    const push = (t, m) => { if (t) out.push('<tspan' + (m ? ' style="baseline-shift:' + (m < 0 ? 'sub' : 'super') + ';font-size:70%"' : '') + '>' + esc(t) + '</tspan>'); };
+    while (i < str.length) {
+      const ch = str[i];
+      if (ch === '^' || ch === '_') { let j = i + 1, t = ''; if (str[j] === '{') { const e = str.indexOf('}', j); t = str.slice(j + 1, e < 0 ? str.length : e); j = (e < 0 ? str.length : e + 1); } else { while (j < str.length && /[0-9+\-−]/.test(str[j])) t += str[j++]; if (!t && j < str.length) t = str[j++]; } push(t, ch === '^' ? 1 : -1); i = j; prev = ''; continue; }
+      if (/[0-9]/.test(ch) && /[A-Za-z)\]]/.test(prev)) { let t = ''; while (i < str.length && /[0-9]/.test(str[i])) t += str[i++]; push(t, -1); prev = ''; continue; }
+      let t = ''; while (i < str.length && !/[\^_]/.test(str[i]) && !(/[0-9]/.test(str[i]) && /[A-Za-z)\]]/.test(prev))) { t += str[i]; prev = str[i]; i++; }
+      if (!t) { t = str[i++]; prev = t; }
+      push(t, 0);
+    }
+    return out.join('');
+  }
+  function atomSvg(ctx, a) {
+    const lb = labelOf(ctx, a); if (!lb) return '';
+    const col = colOf(a), fs = 17; let s = '';
+    if (a.lbl) {
+      const anchor = lb.right ? 'start' : 'end';
+      s += '<circle cx="' + f1(a.x) + '" cy="' + f1(a.y) + '" r="8" fill="#fff"/>';
+      s += '<text x="' + f1(a.x + (lb.right ? -5 : 5)) + '" y="' + f1(a.y) + '" font-size="' + fs + '" fill="' + col + '" text-anchor="' + anchor + '" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif">' + textMarkup(a.lbl, fs) + '</text>';
+    } else {
+      s += '<circle cx="' + f1(a.x) + '" cy="' + f1(a.y) + '" r="' + (a.el.length > 1 ? 10 : 8) + '" fill="#fff"/>';
+      s += '<text x="' + f1(a.x) + '" y="' + f1(a.y) + '" font-size="' + fs + '" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif">' + esc(a.el) + '</text>';
+      if (lb.h > 0) {
+        const hx = a.x + (lb.right ? 1 : -1) * (a.el.length > 1 ? 11 : 9);
+        s += '<text x="' + f1(hx) + '" y="' + f1(a.y) + '" font-size="' + fs + '" fill="' + col + '" text-anchor="' + (lb.right ? 'start' : 'end') + '" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif">H' + (lb.h > 1 ? '<tspan style="baseline-shift:sub;font-size:70%">' + lb.h + '</tspan>' : '') + '</text>';
+      }
+    }
+    if (a.chg) {
+      const t = (Math.abs(a.chg) > 1 ? Math.abs(a.chg) : '') + (a.chg > 0 ? '+' : '−');
+      s += '<circle cx="' + f1(a.x + 11) + '" cy="' + f1(a.y - 10) + '" r="6.5" fill="#fff"/><text x="' + f1(a.x + 11) + '" y="' + f1(a.y - 10) + '" font-size="12" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif">' + t + '</text>';
+    }
+    return s;
+  }
+  function headPoly(x, y, ux, uy, len, w, col) { return '<polygon points="' + f1(x) + ',' + f1(y) + ' ' + f1(x - ux * len - uy * w) + ',' + f1(y - uy * len + ux * w) + ' ' + f1(x - ux * len + uy * w) + ',' + f1(y - uy * len - ux * w) + '" fill="' + col + '"/>'; }
+  function halfHead(x, y, ux, uy, len, w, sg, col) { return '<path d="M' + f1(x) + ',' + f1(y) + 'L' + f1(x - ux * len - sg * uy * w) + ',' + f1(y - uy * len + sg * ux * w) + '" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" fill="none"/>'; }
+  const pathBB = {};
+  function measure(parts) {
+    const k = JSON.stringify(parts); if (pathBB[k]) return pathBB[k];
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('style', 'position:absolute;left:-9999px;width:10px;height:10px');
+    const g = document.createElementNS(NS, 'g'); svg.appendChild(g);
+    parts.forEach(p => { const pe = document.createElementNS(NS, 'path'); pe.setAttribute('d', p.d); g.appendChild(pe); });
+    document.body.appendChild(svg); let bb = [0, 0, 60, 60];
+    try { const r = g.getBBox(); bb = [r.x, r.y, r.x + r.width, r.y + r.height]; } catch (_) { /* detached */ }
+    svg.remove(); pathBB[k] = bb; return bb;
+  }
+  function itemBox(it) {
+    switch (it.t) {
+      case 'text': { const lines = String(it.s).split('\n'), w = Math.max.apply(null, lines.map(l => l.replace(/[\^_{}]/g, '').length)) * it.size * 0.56 + 4, x0 = it.anchor === 'middle' ? it.x - w / 2 : it.anchor === 'end' ? it.x - w : it.x; return [x0, it.y - it.size * 0.85, x0 + w, it.y - it.size * 0.85 + lines.length * it.size * 1.2 + 4]; }
+      case 'plus': return [it.x - 9, it.y - 9, it.x + 9, it.y + 9];
+      case 'arrow': return [Math.min(it.x1, it.x2) - 6, Math.min(it.y1, it.y2) - 16, Math.max(it.x1, it.x2) + 6, Math.max(it.y1, it.y2) + 16];
+      case 'curly': { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let t = 0; t <= 1; t += 0.1) { const p = qpt(it.p, it.c, it.q, t); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); } return [x0 - 5, y0 - 5, x1 + 5, y1 + 5]; }
+      case 'bracket': case 'shape': return [Math.min(it.x, it.x + it.w), Math.min(it.y, it.y + it.h), Math.max(it.x, it.x + it.w), Math.max(it.y, it.y + it.h)];
+      case 'svg': return [it.x, it.y, it.x + it.w, it.y + it.h];
+      case 'path': { const bb = it.bb || (it.bb = measure(it.parts)); return [it.x + bb[0] * it.sc, it.y + bb[1] * it.sc, it.x + bb[2] * it.sc, it.y + bb[3] * it.sc]; }
+    }
+    return [0, 0, 0, 0];
+  }
+  function itemSvg(it) {
+    const col = colOf(it);
+    switch (it.t) {
+      case 'text': {
+        const lines = String(it.s).split('\n'); let s = '<text x="' + f1(it.x) + '" y="' + f1(it.y) + '" font-size="' + it.size + '" fill="' + col + '" text-anchor="' + (it.anchor || 'start') + '" font-family="Arial,Helvetica,sans-serif"' + (it.bold ? ' font-weight="700"' : '') + '>';
+        lines.forEach((l, i) => { s += '<tspan x="' + f1(it.x) + '" dy="' + (i ? it.size * 1.2 : 0) + '">' + textMarkup(l, it.size) + '</tspan>'; });
+        return s + '</text>';
+      }
+      case 'plus': return '<path d="M' + (it.x - 7) + ',' + it.y + 'H' + (it.x + 7) + 'M' + it.x + ',' + (it.y - 7) + 'V' + (it.y + 7) + '" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/>';
+      case 'arrow': {
+        const dx = it.x2 - it.x1, dy = it.y2 - it.y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux, sw = 1.8;
+        const L = (ax, ay, bx, by) => '<line x1="' + f1(ax) + '" y1="' + f1(ay) + '" x2="' + f1(bx) + '" y2="' + f1(by) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+        let s = '';
+        if (it.k === 'eq') { s += L(it.x1 + nx * -3.4, it.y1 + ny * -3.4, it.x2 + nx * -3.4, it.y2 + ny * -3.4) + halfHead(it.x2 + nx * -3.4, it.y2 + ny * -3.4, ux, uy, 11, 5, -1, col); s += L(it.x1 + nx * 3.4, it.y1 + ny * 3.4, it.x2 + nx * 3.4, it.y2 + ny * 3.4) + halfHead(it.x1 + nx * 3.4, it.y1 + ny * 3.4, -ux, -uy, 11, 5, -1, col); }
+        else if (it.k === 'res') { s += L(it.x1 + ux * 7, it.y1 + uy * 7, it.x2 - ux * 7, it.y2 - uy * 7) + headPoly(it.x2, it.y2, ux, uy, 11, 4.2, col) + headPoly(it.x1, it.y1, -ux, -uy, 11, 4.2, col); }
+        else if (it.k === 'retro') { s += L(it.x1 + nx * 3, it.y1 + ny * 3, it.x2 - ux * 8 + nx * 3, it.y2 - uy * 8 + ny * 3); s += L(it.x1 - nx * 3, it.y1 - ny * 3, it.x2 - ux * 8 - nx * 3, it.y2 - uy * 8 - ny * 3); s += '<polyline points="' + f1(it.x2 - ux * 12 - uy * 9) + ',' + f1(it.y2 - uy * 12 + ux * 9) + ' ' + f1(it.x2) + ',' + f1(it.y2) + ' ' + f1(it.x2 - ux * 12 + uy * 9) + ',' + f1(it.y2 - uy * 12 - ux * 9) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
+        else { s += L(it.x1, it.y1, it.x2 - ux * 8, it.y2 - uy * 8) + headPoly(it.x2, it.y2, ux, uy, 12, 4.4, col); if (it.k === 'nr') { const mx = (it.x1 + it.x2) / 2, my = (it.y1 + it.y2) / 2; s += L(mx - 5, my - 7, mx + 5, my + 7) + L(mx - 5, my + 7, mx + 5, my - 7); } }
+        const mx = (it.x1 + it.x2) / 2, my = (it.y1 + it.y2) / 2; let tx = nx, ty = ny; if (ty > 0 || (ty === 0 && tx > 0)) { tx = -tx; ty = -ty; }
+        const ln = len > 0 ? Math.min(len, 600) : 0; void ln;
+        if (it.a) String(it.a).split('\n').reverse().forEach((l, i) => { s += '<text x="' + f1(mx + tx * (11 + i * 16)) + '" y="' + f1(my + ty * (11 + i * 16)) + '" font-size="14" text-anchor="middle" fill="' + col + '" font-family="Arial,Helvetica,sans-serif">' + textMarkup(l, 14) + '</text>'; });
+        if (it.b) String(it.b).split('\n').forEach((l, i) => { s += '<text x="' + f1(mx - tx * (17 + i * 16)) + '" y="' + f1(my - ty * (17 + i * 16)) + '" font-size="14" text-anchor="middle" fill="' + col + '" font-family="Arial,Helvetica,sans-serif">' + textMarkup(l, 14) + '</text>'; });
+        return s;
+      }
+      case 'curly': {
+        const [p, c, q] = [it.p, it.c, it.q], tx = q[0] - c[0], ty = q[1] - c[1], tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl;
+        let s = '<path d="M' + f1(p[0]) + ',' + f1(p[1]) + 'Q' + f1(c[0]) + ',' + f1(c[1]) + ' ' + f1(q[0] - ux * 6) + ',' + f1(q[1] - uy * 6) + '" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round"/>';
+        s += it.half ? halfHead(q[0], q[1], ux, uy, 11, 5, 1, col) : headPoly(q[0], q[1], ux, uy, 11, 4.2, col);
+        return s;
+      }
+      case 'bracket': {
+        const x0 = Math.min(it.x, it.x + it.w), x1 = Math.max(it.x, it.x + it.w), y0 = Math.min(it.y, it.y + it.h), y1 = Math.max(it.y, it.y + it.h), k = 9;
+        return '<path d="M' + (x0 + k) + ',' + y0 + 'H' + x0 + 'V' + y1 + 'H' + (x0 + k) + 'M' + (x1 - k) + ',' + y0 + 'H' + x1 + 'V' + y1 + 'H' + (x1 - k) + '" fill="none" stroke="' + col + '" stroke-width="1.8"/>' + (it.s ? '<text x="' + (x1 + 5) + '" y="' + (y1 + 4) + '" font-size="15" font-style="italic" fill="' + col + '" font-family="Arial,Helvetica,sans-serif">' + textMarkup(it.s, 15) + '</text>' : '');
+      }
+      case 'shape': {
+        const x = Math.min(it.x, it.x + it.w), y = Math.min(it.y, it.y + it.h), w = Math.abs(it.w), h = Math.abs(it.h), st = 'fill="none" stroke="' + col + '" stroke-width="1.7"';
+        if (it.k === 'ellipse') return '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + w / 2 + '" ry="' + h / 2 + '" ' + st + '/>';
+        if (it.k === 'line') return '<line x1="' + it.x + '" y1="' + it.y + '" x2="' + (it.x + it.w) + '" y2="' + (it.y + it.h) + '" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round"/>';
+        if (it.k === 'dash') return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" ' + st + ' stroke-dasharray="7 5"/>';
+        return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (it.k === 'round' ? 14 : 0) + '" ' + st + '/>';
+      }
+      case 'svg': return '<svg x="' + f1(it.x) + '" y="' + f1(it.y) + '" width="' + f1(it.w) + '" height="' + f1(it.h) + '" viewBox="' + esc(it.vb) + '" preserveAspectRatio="xMidYMid meet" overflow="hidden">' + it.svg + '</svg>';
+      case 'path': return '<g transform="translate(' + f1(it.x) + ',' + f1(it.y) + ') scale(' + it.sc + ')">' + it.parts.map(p => '<path d="' + p.d + '" fill="' + (p.f || 'none') + '" stroke="' + (p.s && p.s === '#15181d' ? colOf(it) : (p.s || 'none')) + '" stroke-width="' + (p.w || 1.6) + '" stroke-linejoin="round" stroke-linecap="round"/>').join('') + '</g>';
+    }
+    return '';
+  }
+  function sceneSvg(ctx, o) {
+    o = o || {}; let s = '';
+    ctx.bonds.forEach(b => { s += bondSvg(ctx, b); });
+    ctx.atoms.forEach(a => { s += atomSvg(ctx, a); });
+    ctx.items.forEach(it => { s += itemSvg(it); });
+    return s;
+  }
+  function boxOfCtx(ctx) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ctx.atoms.forEach(a => { x0 = Math.min(x0, a.x - 14); y0 = Math.min(y0, a.y - 14); x1 = Math.max(x1, a.x + 18); y1 = Math.max(y1, a.y + 14); });
+    ctx.items.forEach(it => { const b = itemBox(it); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); });
+    return x0 > x1 ? null : [x0, y0, x1, y1];
+  }
+  function figureSvg(ctx, pad, bg) {
+    const b = boxOfCtx(ctx) || [0, 0, 100, 60], w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
+    return { w, h, svg: '<svg xmlns="' + NS + '" width="' + Math.round(w) + '" height="' + Math.round(h) + '" viewBox="' + f1(b[0] - pad) + ' ' + f1(b[1] - pad) + ' ' + f1(w) + ' ' + f1(h) + '">' + (bg ? '<rect x="' + f1(b[0] - pad) + '" y="' + f1(b[1] - pad) + '" width="' + f1(w) + '" height="' + f1(h) + '" fill="#fff"/>' : '') + sceneSvg(ctx) + '</svg>' };
+  }
+
+  /* ── on-screen render ──────────────────────────────────────────────────── */
+  function problems() {
+    const out = [];
+    C().atoms.forEach(a => { if (a.lbl) return; const u = used(a.id); if (VALS[a.el] && u > maxVal(a)) out.push(a.id); });
+    return out;
+  }
+  function render() {
+    if (!S.ui.world) return;
+    const v = S.view, w = S.ui.world;
+    w.setAttribute('transform', 'translate(' + f1(v.tx) + ',' + f1(v.ty) + ') scale(' + v.z + ')');
+    const pageEl = S.ui.page; pageEl.setAttribute('width', PAGE_W); pageEl.setAttribute('height', PAGE_H); pageEl.style.display = S.opt.page ? '' : 'none';
+    S.ui.grid.style.display = S.opt.grid && S.opt.page ? '' : 'none';
+    S.ui.scene.innerHTML = sceneSvg(C());
+    overlay();
+    S.ui.zoom.textContent = Math.round(v.z * 100) + ' %';
+  }
+  function overlay() {
+    if (!S.ui.over) return;
+    const c = C(); let s = '';
+    c.bonds.forEach(b => { if (S.sel.a.has(b.a) && S.sel.a.has(b.b)) { const A = c.amap.get(b.a), B = c.amap.get(b.b); s += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#2f80ed" stroke-opacity=".28" stroke-width="11" stroke-linecap="round"/>'; } });
+    c.atoms.forEach(a => { if (S.sel.a.has(a.id)) s += '<circle cx="' + a.x + '" cy="' + a.y + '" r="9" fill="#2f80ed" fill-opacity=".3"/>'; });
+    problems().forEach(id => { const a = c.amap.get(id); s += '<circle cx="' + a.x + '" cy="' + a.y + '" r="13" fill="none" stroke="#d92d20" stroke-width="2" stroke-dasharray="3 3"/>'; });
+    c.items.forEach(it => { if (S.sel.i.has(it.id)) { const b = itemBox(it); s += '<rect x="' + (b[0] - 3) + '" y="' + (b[1] - 3) + '" width="' + (b[2] - b[0] + 6) + '" height="' + (b[3] - b[1] + 6) + '" fill="#2f80ed" fill-opacity=".07" stroke="#2f80ed" stroke-width="1" stroke-dasharray="4 3"/>'; } });
+    const hl = S.hover;
+    if (hl && !S.drag) {
+      if (hl.atom) s += '<circle cx="' + hl.atom.x + '" cy="' + hl.atom.y + '" r="11" fill="#2f80ed" fill-opacity=".16" stroke="#2f80ed" stroke-opacity=".5"/>';
+      else if (hl.bond) { const A = c.amap.get(hl.bond.a), B = c.amap.get(hl.bond.b); s += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#2f80ed" stroke-opacity=".3" stroke-width="10" stroke-linecap="round"/>'; }
+      else if (hl.item) { const b = itemBox(hl.item); s += '<rect x="' + (b[0] - 2) + '" y="' + (b[1] - 2) + '" width="' + (b[2] - b[0] + 4) + '" height="' + (b[3] - b[1] + 4) + '" fill="none" stroke="#2f80ed" stroke-opacity=".45"/>'; }
+    }
+    handles().forEach(h => { s += '<rect x="' + (h.x - 5) + '" y="' + (h.y - 5) + '" width="10" height="10" rx="2" fill="#fff" stroke="#2f80ed" stroke-width="1.6"/>'; });
+    if (S.drag && S.drag.prev) s += S.drag.prev;
+    S.ui.over.innerHTML = s;
+  }
+  function handles() {
+    if (S.sel.i.size !== 1 || S.sel.a.size) return [];
+    const it = C().items.find(x => S.sel.i.has(x.id)); if (!it) return [];
+    if (it.t === 'arrow') return [{ k: 'p1', x: it.x1, y: it.y1 }, { k: 'p2', x: it.x2, y: it.y2 }];
+    if (it.t === 'curly') return [{ k: 'p', x: it.p[0], y: it.p[1] }, { k: 'c', x: it.c[0], y: it.c[1] }, { k: 'q', x: it.q[0], y: it.q[1] }];
+    if (it.t === 'bracket' || it.t === 'shape') return [{ k: 'br', x: it.x + it.w, y: it.y + it.h }];
+    if (it.t === 'path' || it.t === 'svg') { const b = itemBox(it); return [{ k: 'sc', x: b[2], y: b[3] }]; }
+    return [];
+  }
+
+  /* ══ hit testing ════════════════════════════════════════════════════════ */
+  function hit(x, y) {
+    const c = C(), tol = 9 / S.view.z + 3;
+    const hs = handles().find(h => Math.abs(h.x - x) < 8 / S.view.z + 2 && Math.abs(h.y - y) < 8 / S.view.z + 2); if (hs) return { handle: hs };
+    let a = null, bd = Math.max(tol, 11);
+    c.atoms.forEach(q => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; a = q; } });
+    if (a) return { atom: a };
+    let bb = null, bdd = Math.max(6, 7 / S.view.z);
+    c.bonds.forEach(b => { const A = c.amap.get(b.a), B = c.amap.get(b.b), d = segDist(x, y, A.x, A.y, B.x, B.y); if (d < bdd) { bdd = d; bb = b; } });
+    if (bb) return { bond: bb };
+    for (let i = c.items.length - 1; i >= 0; i--) {
+      const it = c.items[i], bx = itemBox(it);
+      let ok = false;
+      if (it.t === 'arrow') ok = segDist(x, y, it.x1, it.y1, it.x2, it.y2) < 9 || (x > bx[0] && x < bx[2] && y > bx[1] && y < bx[3] && (it.a || it.b));
+      else if (it.t === 'curly') { for (let t = 0; t <= 1 && !ok; t += 0.05) { const p = qpt(it.p, it.c, it.q, t); ok = Math.hypot(p[0] - x, p[1] - y) < 8; } }
+      else if (it.t === 'shape' && it.k !== 'line') ok = Math.min(Math.abs(x - bx[0]), Math.abs(x - bx[2]), Math.abs(y - bx[1]), Math.abs(y - bx[3])) < 7 && x > bx[0] - 7 && x < bx[2] + 7 && y > bx[1] - 7 && y < bx[3] + 7;
+      else if (it.t === 'shape') ok = segDist(x, y, it.x, it.y, it.x + it.w, it.y + it.h) < 8;
+      else if (it.t === 'bracket') ok = (Math.abs(x - bx[0]) < 8 || Math.abs(x - bx[2]) < 8) && y > bx[1] - 4 && y < bx[3] + 4;
+      else ok = x > bx[0] && x < bx[2] && y > bx[1] && y < bx[3];
+      if (ok) return { item: it };
+    }
+    return {};
+  }
+  const toWorld = e => { const r = S.ui.svg.getBoundingClientRect(); return { x: (e.clientX - r.left - S.view.tx) / S.view.z, y: (e.clientY - r.top - S.view.ty) / S.view.z }; };
+  const toScreen = (x, y) => ({ x: x * S.view.z + S.view.tx, y: y * S.view.z + S.view.ty });
+
+  /* ══ selection / items ══════════════════════════════════════════════════ */
+  function selectNone() { S.sel = { a: new Set(), i: new Set() }; }
+  function selectAtoms(ids) { S.sel.a = new Set(ids); S.sel.i = new Set(); }
+  function selectionBox() { const ctx = { atoms: C().atoms.filter(a => S.sel.a.has(a.id)), items: C().items.filter(i => S.sel.i.has(i.id)) }; return boxOfCtx(ctx); }
+  function moveSel(dx, dy, from) {
+    C().atoms.forEach(a => { if (S.sel.a.has(a.id)) { const o = from.a.get(a.id); a.x = o[0] + dx; a.y = o[1] + dy; } });
+    C().items.forEach(it => { if (S.sel.i.has(it.id)) { const o = from.i.get(it.id); setItem(it, o, dx, dy); } });
+  }
+  function itemPos(it) { return it.t === 'arrow' ? [it.x1, it.y1, it.x2, it.y2] : it.t === 'curly' ? [it.p[0], it.p[1], it.c[0], it.c[1], it.q[0], it.q[1]] : [it.x, it.y]; }
+  function setItem(it, o, dx, dy) {
+    if (it.t === 'arrow') { it.x1 = o[0] + dx; it.y1 = o[1] + dy; it.x2 = o[2] + dx; it.y2 = o[3] + dy; }
+    else if (it.t === 'curly') { it.p = [o[0] + dx, o[1] + dy]; it.c = [o[2] + dx, o[3] + dy]; it.q = [o[4] + dx, o[5] + dy]; }
+    else { it.x = o[0] + dx; it.y = o[1] + dy; }
+  }
+  function shiftItem(it, dx, dy) { setItem(it, itemPos(it), dx, dy); }
+  function addItem(it) { it.id = nid(); if (S.opt.col && !it.col) it.col = S.opt.col; pg().items.push(it); C().items = pg().items; return it; }
+  function cloneItems(arr) { return JSON.parse(JSON.stringify(arr)); }
+
+  /* ══ tools: pointer handling ════════════════════════════════════════════ */
+  const BOND_TOOLS = { b1: 1, b2: 2, b3: 3, wedge: 1, hash: 1 };
+  function startPan(e) { S.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, tx: S.view.tx, ty: S.view.ty }; }
+  function onDown(e) {
+    if (e.target.closest('.wb-edit')) return;
+    S.ui.svg.setPointerCapture && S.ui.svg.setPointerCapture(e.pointerId);
+    closeEdit();
+    if (e.button === 1 || e.button === 2 || S.space) { startPan(e); e.preventDefault(); return; }
+    if (e.button !== 0) return;
+    const w = toWorld(e), h = hit(w.x, w.y), t = S.tool, free = e.shiftKey;
+    S.ui.svg.focus && S.ui.svg.focus({ preventScroll: true });
+    if (h.handle) { snap(); S.drag = { kind: 'handle', h: h.handle, it: C().items.find(x => S.sel.i.has(x.id)), w0: w }; return; }
+    if (t === 'select') {
+      if (h.atom || h.bond || h.item) {
+        const ids = h.atom ? [h.atom.id] : h.bond ? [h.bond.a, h.bond.b] : [];
+        if (e.shiftKey) { if (h.item) { S.sel.i.has(h.item.id) ? S.sel.i.delete(h.item.id) : S.sel.i.add(h.item.id); } else ids.forEach(i => S.sel.a.has(i) ? S.sel.a.delete(i) : S.sel.a.add(i)); }
+        else if (!((h.atom && S.sel.a.has(h.atom.id)) || (h.bond && S.sel.a.has(h.bond.a) && S.sel.a.has(h.bond.b)) || (h.item && S.sel.i.has(h.item.id)))) { selectNone(); if (h.item) S.sel.i.add(h.item.id); else ids.forEach(i => S.sel.a.add(i)); }
+        const from = { a: new Map(C().atoms.filter(a => S.sel.a.has(a.id)).map(a => [a.id, [a.x, a.y]])), i: new Map(C().items.filter(i => S.sel.i.has(i.id)).map(i => [i.id, itemPos(i)])) };
+        let single = null; if (S.sel.a.size === 1 && !S.sel.i.size) { const aid = [...S.sel.a][0], nb = C().adj.get(aid); if (nb.length === 1) single = { a: C().amap.get(aid), ref: C().amap.get(nb[0].n) }; }
+        snap(); S.drag = { kind: 'move', w0: w, from, single, moved: false };
+        overlay(); return;
+      }
+      if (!e.shiftKey) selectNone();
+      S.drag = { kind: 'band', w0: w, base: { a: new Set(S.sel.a), i: new Set(S.sel.i) } }; overlay(); return;
+    }
+    if (t === 'erase') { snap(); S.drag = { kind: 'erase' }; eraseAt(w); return; }
+    if (BOND_TOOLS[t] || t === 'chain' || t === 'elem') {
+      const elx = t === 'elem' ? S.opt.el : 'C';
+      if (t === 'elem' && h.atom && true) { S.drag = { kind: 'elem', a: h.atom, w0: w, moved: false }; return; }
+      if (h.bond && BOND_TOOLS[t]) { snap(); const b = h.bond; if (t === 'wedge') { b.st = b.st === 1 ? 2 : b.st === 2 ? 0 : 1; b.o = 1; } else if (t === 'hash') { b.st = b.st === 2 ? 0 : 2; b.o = 1; } else { b.st = 0; const to = BOND_TOOLS[t]; b.o = t === 'b1' ? (b.o >= 3 ? 1 : b.o + 1) : (b.o === to ? 1 : to); } changed(); return; }
+      S.drag = { kind: t === 'chain' ? 'chain' : 'bond', from: h.atom || null, w0: w, moved: false, free, el: elx };
+      return;
+    }
+    if (t === 'ring') {
+      snap(); const n = S.opt.n, arom = n === 6 && S.opt.bz;
+      let ids;
+      if (h.atom) ids = ringAtAtom(h.atom, n, arom).map(a => a.id); else if (h.bond) ids = ringOnBond(h.bond, n, arom).map(a => a.id); else ids = ringAt(S.opt.snap ? Math.round(w.x / 10) * 10 : w.x, S.opt.snap ? Math.round(w.y / 10) * 10 : w.y, n, arom).map(a => a.id);
+      selectAtoms(ids); changed(); return;
+    }
+    if (t === 'charge') { if (h.atom) { snap(); h.atom.chg = (h.atom.chg || 0) + S.opt.charge; if (!h.atom.chg) delete h.atom.chg; changed(); } return; }
+    if (t === 'text') { openTextAt(w, h.item && h.item.t === 'text' ? h.item : null); return; }
+    if (t === 'plus') { snap(); const it = addItem({ t: 'plus', x: w.x, y: w.y }); selectNone(); S.sel.i.add(it.id); changed(); return; }
+    if (t === 'arrow' || t === 'bracket' || t === 'shape' || t === 'curly') { snap(); S.drag = { kind: t, w0: w, moved: false, start: snapTarget(w, t === 'curly') }; return; }
+  }
+  /** snap a curly-arrow end to an atom, bond midpoint */
+  function snapTarget(w, magnet) {
+    if (!magnet) return [w.x, w.y];
+    const h = hit(w.x, w.y);
+    if (h.atom) return [h.atom.x, h.atom.y];
+    if (h.bond) { const A = C().amap.get(h.bond.a), B = C().amap.get(h.bond.b); return [(A.x + B.x) / 2, (A.y + B.y) / 2]; }
+    return [w.x, w.y];
+  }
+  function eraseAt(w) {
+    const h = hit(w.x, w.y);
+    if (h.atom) { removeAtoms(new Set([h.atom.id])); S.sel.a.delete(h.atom.id); }
+    else if (h.bond) { pg().bonds = pg().bonds.filter(b => b !== h.bond); }
+    else if (h.item) { pg().items = pg().items.filter(i => i !== h.item); S.sel.i.delete(h.item.id); }
+    else return;
+    changed();
+  }
+  function onMove(e) {
+    const w = toWorld(e); S.ptr = w; const d = S.drag;
+    if (!d) {
+      const h = hit(w.x, w.y), n = h.atom ? { atom: h.atom } : h.bond ? { bond: h.bond } : h.item ? { item: h.item } : null;
+      const same = (S.hover && n && ((S.hover.atom && S.hover.atom === n.atom) || (S.hover.bond && S.hover.bond === n.bond) || (S.hover.item && S.hover.item === n.item))) || (!S.hover && !n);
+      if (!same) { S.hover = n; overlay(); }
+      S.ui.svg.style.cursor = S.tool === 'select' ? (h.handle ? 'nwse-resize' : n ? 'move' : 'default') : S.tool === 'erase' ? 'not-allowed' : 'crosshair';
+      return;
+    }
+    if (d.kind === 'pan') { S.view.tx = d.tx + e.clientX - d.sx; S.view.ty = d.ty + e.clientY - d.sy; render(); return; }
+    const dx = w.x - (d.w0 ? d.w0.x : 0), dy = w.y - (d.w0 ? d.w0.y : 0);
+    if (d.w0 && Math.hypot(dx, dy) * S.view.z > 4) d.moved = true;
+    if (d.kind === 'move') {
+      if (!d.moved) return;
+      let mx = dx, my = dy;
+      if (d.single && !e.shiftKey) { const r = d.single.ref, ang = snapAng(Math.atan2(w.y - r.y, w.x - r.x), false), L = BL; const ex = r.x + L * Math.cos(ang), ey = r.y + L * Math.sin(ang), o = d.from.a.get(d.single.a.id); mx = ex - o[0]; my = ey - o[1]; }
+      moveSel(mx, my, d.from); S.ui.scene.innerHTML = sceneSvg(C()); overlay(); return;
+    }
+    if (d.kind === 'band') { d.cur = w; const x = Math.min(d.w0.x, w.x), y = Math.min(d.w0.y, w.y); d.prev = '<rect x="' + x + '" y="' + y + '" width="' + Math.abs(dx) + '" height="' + Math.abs(dy) + '" fill="#2f80ed" fill-opacity=".08" stroke="#2f80ed" stroke-dasharray="4 3"/>'; bandSelect(d, e.shiftKey); overlay(); return; }
+    if (d.kind === 'erase') { eraseAt(w); return; }
+    if (d.kind === 'handle') { dragHandle(d, w, e); return; }
+    if (d.kind === 'elem') return;
+    if (d.kind === 'bond' || d.kind === 'chain') {
+      if (!d.moved) return;
+      const o = d.from || { x: d.w0.x, y: d.w0.y };
+      if (d.kind === 'bond') {
+        let ang = snapAng(Math.atan2(w.y - o.y, w.x - o.x), e.shiftKey), ex = o.x + BL * Math.cos(ang), ey = o.y + BL * Math.sin(ang);
+        const near = atomAt(w.x, w.y, 11); if (near && near !== d.from) { ex = near.x; ey = near.y; }
+        d.end = { x: ex, y: ey }; d.prev = '<line x1="' + o.x + '" y1="' + o.y + '" x2="' + ex + '" y2="' + ey + '" stroke="#2f80ed" stroke-width="2" stroke-opacity=".7"/><circle cx="' + ex + '" cy="' + ey + '" r="4" fill="#2f80ed"/>';
+      } else {
+        const ang = Math.atan2(w.y - o.y, w.x - o.x), L = Math.hypot(w.x - o.x, w.y - o.y), step = BL * Math.cos(Math.PI / 6), n = Math.max(1, Math.round(L / step));
+        const pts = [[o.x, o.y]]; const dirx = Math.cos(snapAng(ang, e.shiftKey)), diry = Math.sin(snapAng(ang, e.shiftKey)), perx = -diry, pery = dirx;
+        for (let i = 1; i <= n; i++) { const off = (i % 2 ? 1 : 0) * BL * 0.25; pts.push([o.x + dirx * step * i + perx * off, o.y + diry * step * i + pery * off]); }
+        d.pts = pts; d.prev = '<polyline points="' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="none" stroke="#2f80ed" stroke-width="2" stroke-opacity=".7"/>';
+      }
+      overlay(); return;
+    }
+    if (d.kind === 'arrow') { const sx = d.start[0], sy = d.start[1]; let ex = w.x, ey = w.y; if (!e.shiftKey && Math.abs(ey - sy) < 14) ey = sy; if (S.opt.snap) { ex = Math.round(ex / 5) * 5; } d.end = [ex, ey]; d.prev = '<g opacity=".7">' + itemSvg({ t: 'arrow', x1: sx, y1: sy, x2: ex, y2: ey, k: S.opt.arrow, a: '', b: '' }) + '</g>'; overlay(); return; }
+    if (d.kind === 'curly') { const q = snapTarget(w, true); d.end = q; const p = d.start; const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, len = Math.hypot(q[0] - p[0], q[1] - p[1]), sg = S.opt.flip ? -1 : 1, c = [mx + sg * (-(q[1] - p[1])) * 0.55, my + sg * (q[0] - p[0]) * 0.55]; void len; d.c = c; d.prev = '<g opacity=".75">' + itemSvg({ t: 'curly', p, c, q, half: S.opt.half }) + '</g>'; overlay(); return; }
+    if (d.kind === 'bracket' || d.kind === 'shape') { d.end = w; const k = S.tool === 'bracket' ? { t: 'bracket', x: d.w0.x, y: d.w0.y, w: dx, h: dy, s: '' } : { t: 'shape', k: S.opt.shape, x: d.w0.x, y: d.w0.y, w: dx, h: dy }; d.prev = '<g opacity=".7">' + itemSvg(k) + '</g>'; overlay(); return; }
+  }
+  function bandSelect(d, add) {
+    const x0 = Math.min(d.w0.x, d.cur.x), x1 = Math.max(d.w0.x, d.cur.x), y0 = Math.min(d.w0.y, d.cur.y), y1 = Math.max(d.w0.y, d.cur.y);
+    S.sel.a = new Set(d.base.a); S.sel.i = new Set(d.base.i);
+    C().atoms.forEach(a => { if (a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1) S.sel.a.add(a.id); });
+    C().items.forEach(it => { const b = itemBox(it); if (b[0] >= x0 && b[2] <= x1 && b[1] >= y0 && b[3] <= y1) S.sel.i.add(it.id); });
+  }
+  function dragHandle(d, w, e) {
+    const it = d.it, k = d.h.k;
+    if (it.t === 'arrow') { let x = w.x, y = w.y; if (!e.shiftKey) { const ox = k === 'p1' ? it.x2 : it.x1, oy = k === 'p1' ? it.y2 : it.y1; if (Math.abs(y - oy) < 12) y = oy; } if (k === 'p1') { it.x1 = x; it.y1 = y; } else { it.x2 = x; it.y2 = y; } }
+    else if (it.t === 'curly') { if (k === 'c') it.c = [w.x, w.y]; else { const q = snapTarget(w, true); it[k] = q; } }
+    else if (it.t === 'bracket' || it.t === 'shape') { it.w = w.x - it.x; it.h = w.y - it.y; }
+    else if (it.t === 'svg') { const r = it.h / it.w; it.w = Math.max(20, w.x - it.x); it.h = it.w * r; }
+    else if (it.t === 'path') { const bb = it.bb || (it.bb = measure(it.parts)); it.sc = Math.max(0.15, Math.min(8, (w.x - it.x) / Math.max(1, bb[2]))); }
+    S.ui.scene.innerHTML = sceneSvg(C()); overlay();
+  }
+  function onUp(e) {
+    const d = S.drag; S.drag = null;
+    if (!d) return;
+    const w = toWorld(e);
+    try { S.ui.svg.releasePointerCapture && S.ui.svg.releasePointerCapture(e.pointerId); } catch (_) { /* optional */ }
+    if (d.kind === 'pan') return;
+    if (d.kind === 'move') { if (!d.moved) { S.undo.pop(); overlay(); return; } changed(); return; }
+    if (d.kind === 'band') { overlay(); refreshPanels(); return; }
+    if (d.kind === 'erase' || d.kind === 'handle') { changed(); return; }
+    if (d.kind === 'elem') { snap(); d.a.el = S.opt.el; delete d.a.lbl; changed(); return; }
+    if (d.kind === 'bond') {
+      snap();
+      if (S.tool === 'elem' && !d.moved && !d.from) { const p = S.opt.snap ? { x: Math.round(w.x / 10) * 10, y: Math.round(w.y / 10) * 10 } : w; addAtom(p.x, p.y, S.opt.el); changed(); return; }
+      const st = S.tool === 'wedge' ? 1 : S.tool === 'hash' ? 2 : 0, o = BOND_TOOLS[S.tool];
+      let A = d.from, B;
+      if (!d.moved) {
+        if (A) { const ang = growDir(A); B = addAtom(A.x + BL * Math.cos(ang), A.y + BL * Math.sin(ang), d.el); }
+        else { const p = S.opt.snap ? { x: Math.round(w.x / 10) * 10, y: Math.round(w.y / 10) * 10 } : w; A = addAtom(p.x, p.y, 'C'); B = addAtom(p.x + BL * Math.cos(-Math.PI / 6), p.y + BL * Math.sin(-Math.PI / 6), d.el); }
+      } else {
+        if (!A) { A = addAtom(S.opt.snap ? Math.round(d.w0.x / 10) * 10 : d.w0.x, S.opt.snap ? Math.round(d.w0.y / 10) * 10 : d.w0.y, 'C'); }
+        const ex = d.end || { x: A.x + BL, y: A.y }; B = addAtom(ex.x, ex.y, d.el);
+      }
+      addBond(A, B, o, st); changed(); return;
+    }
+    if (d.kind === 'chain') {
+      snap(); let pts = d.pts; if (!d.moved || !pts) { const o = d.from || d.w0, ang = d.from ? growDir(d.from) : 0; pts = [[o.x, o.y], [o.x + BL * Math.cos(ang), o.y + BL * Math.sin(ang)]]; }
+      let prev = d.from || addAtom(pts[0][0], pts[0][1], 'C');
+      for (let i = 1; i < pts.length; i++) { const n = addAtom(pts[i][0], pts[i][1], 'C'); addBond(prev, n, 1, 0); prev = n; }
+      changed(); return;
+    }
+    if (d.kind === 'arrow') {
+      snap(); const s = d.start, en = d.moved && d.end ? d.end : [s[0] + 120, s[1]];
+      const it = addItem({ t: 'arrow', x1: s[0], y1: s[1], x2: en[0], y2: en[1], k: S.opt.arrow, a: '', b: '' }); selectNone(); S.sel.i.add(it.id); changed(); return;
+    }
+    if (d.kind === 'curly') {
+      snap(); const p = d.start; let q = d.moved && d.end ? d.end : [p[0] + 70, p[1]], c = d.c || [(p[0] + q[0]) / 2, p[1] - 45];
+      const it = addItem({ t: 'curly', p, c, q, half: !!S.opt.half }); selectNone(); S.sel.i.add(it.id); changed(); return;
+    }
+    if (d.kind === 'bracket') { snap(); const it = addItem(d.moved ? { t: 'bracket', x: d.w0.x, y: d.w0.y, w: w.x - d.w0.x, h: w.y - d.w0.y, s: 'n' } : { t: 'bracket', x: d.w0.x - 70, y: d.w0.y - 45, w: 140, h: 90, s: 'n' }); selectNone(); S.sel.i.add(it.id); changed(); return; }
+    if (d.kind === 'shape') { snap(); const k = S.opt.shape; const it = addItem(d.moved ? { t: 'shape', k, x: d.w0.x, y: d.w0.y, w: w.x - d.w0.x, h: w.y - d.w0.y } : { t: 'shape', k, x: d.w0.x, y: d.w0.y, w: k === 'line' ? 120 : 120, h: k === 'line' ? 0 : 70 }); selectNone(); S.sel.i.add(it.id); changed(); return; }
+  }
+  function onDbl(e) {
+    const w = toWorld(e), h = hit(w.x, w.y);
+    if (h.atom && S.tool !== 'text') { editAtomLabel(h.atom); return; }
+    if (h.bond) { selectAtoms(comp(h.bond.a)); S.tool = 'select'; syncTools(); overlay(); refreshPanels(); return; }
+    if (h.item) {
+      const it = h.item;
+      if (it.t === 'text') openTextAt(w, it);
+      else if (it.t === 'arrow') editBox(toScreen(w.x, w.y), [{ k: 'a', label: 'Above the arrow', v: it.a || '' }, { k: 'b', label: 'Below the arrow', v: it.b || '' }], v => { snap(); it.a = v.a; it.b = v.b; changed(); });
+      else if (it.t === 'bracket') editBox(toScreen(w.x, w.y), [{ k: 's', label: 'Bracket label (e.g. n)', v: it.s || '' }], v => { snap(); it.s = v.s; changed(); });
+    }
+  }
+  function editAtomLabel(a) {
+    const p = toScreen(a.x, a.y);
+    editBox(p, [{ k: 's', label: 'Element or group (OMe, NHBoc, CO2Et…)', v: a.lbl || a.el }], v => {
+      const s = (v.s || '').trim(); if (!s) return; snap();
+      const G = CW.wbData.GROUPS;
+      if (ELEMS.has(s)) { a.el = s; delete a.lbl; } else if (G[s]) { a.lbl = s; a.el = 'C'; } else { a.lbl = s; }
+      changed();
+    });
+  }
+  function openTextAt(w, it) {
+    const p = toScreen(w.x, w.y);
+    editBox(p, [{ k: 's', label: 'Text — H2O, Pd(PPh3)4, x^2+, line breaks allowed', v: it ? it.s : '', area: true }], v => {
+      const s = (v.s || '').replace(/\s+$/, ''); snap();
+      if (it) { if (!s) pg().items = pg().items.filter(x => x !== it); else it.s = s; }
+      else if (s) { const n = addItem({ t: 'text', x: w.x, y: w.y, s, size: 18, anchor: 'start' }); selectNone(); S.sel.i.add(n.id); }
+      changed();
+    });
+  }
+  function editBox(pos, fields, ok) {
+    closeEdit();
+    const box = el('div', 'wb-edit'), inputs = {};
+    fields.forEach(f => {
+      const inp = el(f.area ? 'textarea' : 'input', { class: 'cw-input', rows: 2, placeholder: f.label, 'aria-label': f.label }); inp.value = f.v || ''; inputs[f.k] = inp;
+      box.appendChild(el('label', null, [el('span', 'cw-muted', [f.label]), inp]));
+    });
+    const done = () => { const v = {}; for (const k in inputs) v[k] = inputs[k].value; closeEdit(); ok(v); };
+    box.appendChild(el('div', 'wb-edit-row', [CW.ui.btn({ label: 'OK', variant: 'primary', onClick: done }), CW.ui.btn({ label: 'Cancel', onClick: closeEdit })]));
+    box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeEdit(); else if (e.key === 'Enter' && (!e.shiftKey || !(e.target.tagName === 'TEXTAREA'))) { if (e.target.tagName === 'TEXTAREA' && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); done(); } });
+    box.style.left = Math.max(8, Math.min(pos.x, S.ui.stage.clientWidth - 300)) + 'px'; box.style.top = Math.max(8, Math.min(pos.y, S.ui.stage.clientHeight - 150)) + 'px';
+    S.ui.stage.appendChild(box); S.ui.edit = box;
+    const first = Object.values(inputs)[0]; setTimeout(() => { first.focus(); first.select(); }, 0);
+  }
+  function closeEdit() { if (S.ui.edit) { S.ui.edit.remove(); S.ui.edit = null; } }
+
+  /* ══ keyboard ═══════════════════════════════════════════════════════════ */
+  const KEYTOOLS = { z: 'chain', t: 'text', a: 'arrow', p: 'plus', m: 'curly', e: 'erase', l: 'select' };
+  function deleteSel() {
+    if (!S.sel.a.size && !S.sel.i.size) return false;
+    mutate(() => { removeAtoms(S.sel.a); pg().items = pg().items.filter(i => !S.sel.i.has(i.id)); selectNone(); }); return true;
+  }
+  function copySel() {
+    if (!S.sel.a.size && !S.sel.i.size) return;
+    const atoms = C().atoms.filter(a => S.sel.a.has(a.id)).map(a => Object.assign({}, a)), ids = new Set(atoms.map(a => a.id));
+    S.clip = JSON.stringify({ atoms, bonds: C().bonds.filter(b => ids.has(b.a) && ids.has(b.b)).map(b => Object.assign({}, b)), items: cloneItems(C().items.filter(i => S.sel.i.has(i.id))) });
+    CW.ui.toast('Copied ' + (atoms.length ? atoms.length + ' atoms' : '') + (S.sel.i.size ? ' ' + S.sel.i.size + ' objects' : ''), { kind: 'ok', ms: 1200 });
+  }
+  function pasteClip(at) {
+    if (!S.clip) return; const c = JSON.parse(S.clip), map = new Map(); snap();
+    let cx = 0, cy = 0, n = 0; c.atoms.forEach(a => { cx += a.x; cy += a.y; n++; }); c.items.forEach(i => { const p = itemPos(i); cx += p[0]; cy += p[1]; n++; });
+    n = n || 1; cx /= n; cy /= n;
+    const dx = at ? at.x - cx : 24, dy = at ? at.y - cy : 24; selectNone();
+    c.atoms.forEach(a => { const o = Object.assign({}, a, { id: nid(), x: a.x + dx, y: a.y + dy }); map.set(a.id, o.id); pg().atoms.push(o); S.sel.a.add(o.id); });
+    c.bonds.forEach(b => pg().bonds.push(Object.assign({}, b, { id: nid(), a: map.get(b.a), b: map.get(b.b) })));
+    c.items.forEach(i => { const o = Object.assign({}, i, { id: nid() }); shiftItem(o, dx, dy); pg().items.push(o); S.sel.i.add(o.id); });
+    changed();
+  }
+  function onKey(e) {
+    if (S.ui.edit && S.ui.edit.contains(document.activeElement)) return;
+    const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    if (document.body.getAttribute('data-tool') !== 'whiteboard') return;
+    const k = e.key, mod = e.ctrlKey || e.metaKey;
+    if (k === ' ') { S.space = true; e.preventDefault(); return; }
+    if (mod) {
+      const kk = k.toLowerCase();
+      if (kk === 'z') { e.shiftKey ? redo() : undo(); e.preventDefault(); } else if (kk === 'y') { redo(); e.preventDefault(); }
+      else if (kk === 'a') { S.sel.a = new Set(C().atoms.map(a => a.id)); S.sel.i = new Set(C().items.map(i => i.id)); overlay(); refreshPanels(); e.preventDefault(); }
+      else if (kk === 'c') { copySel(); e.preventDefault(); } else if (kk === 'x') { copySel(); deleteSel(); e.preventDefault(); } else if (kk === 'v') { pasteClip(); e.preventDefault(); }
+      else if (kk === 's') { saveFile(); e.preventDefault(); } else if (kk === 'd') { copySel(); pasteClip(); e.preventDefault(); }
+      return;
+    }
+    if (k === 'Escape') { selectNone(); S.tool = 'select'; closeEdit(); syncTools(); overlay(); refreshPanels(); return; }
+    if (k === 'Delete' || k === 'Backspace') {
+      const h = S.hover;
+      if (!S.sel.a.size && !S.sel.i.size && h) { mutate(() => { if (h.atom) removeAtoms(new Set([h.atom.id])); else if (h.bond) pg().bonds = pg().bonds.filter(b => b !== h.bond); else if (h.item) pg().items = pg().items.filter(i => i !== h.item); S.hover = null; }); }
+      else deleteSel();
+      e.preventDefault(); return;
+    }
+    if (k.startsWith('Arrow') && (S.sel.a.size || S.sel.i.size)) {
+      const st = e.shiftKey ? 10 : 2, dx = k === 'ArrowLeft' ? -st : k === 'ArrowRight' ? st : 0, dy = k === 'ArrowUp' ? -st : k === 'ArrowDown' ? st : 0;
+      snap(); C().atoms.forEach(a => { if (S.sel.a.has(a.id)) { a.x += dx; a.y += dy; } }); C().items.forEach(i => { if (S.sel.i.has(i.id)) shiftItem(i, dx, dy); }); changed(); e.preventDefault(); return;
+    }
+    const kl = k.toLowerCase(), h = S.hover || {};
+    if (k === 'U') { redo(); return; }
+    if (kl === 'u') { undo(); return; }
+    if (kl === 'v') { pasteClip(S.ptr); return; }
+    const hv = h.atom ? 'atom' : h.bond ? 'bond' : '';
+    if (hv === 'atom') {
+      const a = h.atom;
+      if (/^[1-9]$/.test(k)) { snap(); if (k === '1' || k === '2') { const ang = growDir(a), nb = addAtom(a.x + BL * Math.cos(ang), a.y + BL * Math.sin(ang), 'C'); addBond(nb === a ? a : a, nb, +k, 0); } else ringAtAtom(a, +k, +k === 6 && false); changed(); return; }
+      const cap = s => s[0].toUpperCase() + s.slice(1);
+      if (/^[a-z]$/i.test(k)) {
+        const now = performance.now(), prev = S.buf && now - S.bufT < 700 ? S.buf : '', cand = prev + kl; S.bufT = now;
+        if (prev && ELEMS.has(cap(cand))) { snap(); a.el = cap(cand); delete a.lbl; S.buf = ''; changed(); return; }
+        if (kl === 'r') { S.buf = ''; snap(); ringAtAtom(a, 6, true); changed(); return; }
+        if ('cnospfbih'.indexOf(kl) >= 0) { snap(); a.el = cap(kl); delete a.lbl; S.buf = kl; changed(); return; }
+        S.buf = '';
+      }
+      if (k === '+' || k === '=' || k === '-' || k === '_') { snap(); a.chg = (a.chg || 0) + ((k === '+' || k === '=') ? 1 : -1); if (!a.chg) delete a.chg; changed(); return; }
+      if (k === 'Enter') { editAtomLabel(a); return; }
+    }
+    if (hv === 'bond') {
+      const b = h.bond;
+      if (k === '1' || k === '2' || k === '3') { snap(); b.o = +k; b.st = 0; changed(); return; }
+      if (kl === 'w') { snap(); b.st = b.st === 1 ? 0 : 1; b.o = 1; changed(); return; }
+      if (kl === 'q') { snap(); b.st = b.st === 2 ? 0 : 2; b.o = 1; changed(); return; }
+      if (/^[4-9]$/.test(k)) { snap(); ringOnBond(b, +k, false); changed(); return; }
+      if (kl === 'r') { snap(); ringOnBond(b, 6, true); changed(); return; }
+    }
+    if (k === '1' || k === '2' || k === '3') { S.tool = 'b' + k; syncTools(); return; }
+    if (/^[4-9]$/.test(k)) { S.tool = 'ring'; S.opt.n = +k; S.opt.bz = false; syncTools(); return; }
+    if (kl === 'r') { S.tool = 'ring'; S.opt.n = 6; S.opt.bz = true; syncTools(); return; }
+    if (KEYTOOLS[kl]) { S.tool = KEYTOOLS[kl]; syncTools(); return; }
+    if (k === '+') { S.tool = 'charge'; S.opt.charge = 1; syncTools(); }
+  }
+  function onKeyUp(e) { if (e.key === ' ') S.space = false; }
+
+  /* ══ view ═══════════════════════════════════════════════════════════════ */
+  function onWheel(e) {
+    e.preventDefault();
+    const r = S.ui.svg.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, v = S.view;
+    if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 2) { v.tx -= e.deltaX; render(); return; }
+    const k = Math.exp(-e.deltaY * 0.0016), nz = Math.max(0.15, Math.min(6, v.z * k)), f = nz / v.z;
+    v.tx = mx - (mx - v.tx) * f; v.ty = my - (my - v.ty) * f; v.z = nz; render();
+  }
+  function zoomBy(k) { const r = S.ui.svg.getBoundingClientRect(), mx = r.width / 2, my = r.height / 2, v = S.view, nz = Math.max(0.15, Math.min(6, v.z * k)), f = nz / v.z; v.tx = mx - (mx - v.tx) * f; v.ty = my - (my - v.ty) * f; v.z = nz; render(); }
+  function fit() {
+    const r = S.ui.svg.getBoundingClientRect(); let b = boxOfCtx(C());
+    if (r.width < 60 || r.height < 60) return;
+    if (!b) b = [0, 0, PAGE_W, PAGE_H]; else { b = [Math.min(b[0], 0), Math.min(b[1], 0), Math.max(b[2], 400), Math.max(b[3], 300)]; if (S.opt.page) { b = [Math.min(b[0], 0), Math.min(b[1], 0), Math.max(b[2], PAGE_W), Math.max(b[3], PAGE_H)]; } }
+    const bw = b[2] - b[0], bh = b[3] - b[1], z = Math.max(0.15, Math.min(2, Math.min((r.width - 40) / bw, (r.height - 40) / bh)));
+    S.view.z = z; S.view.tx = (r.width - bw * z) / 2 - b[0] * z; S.view.ty = (r.height - bh * z) / 2 - b[1] * z; render();
+  }
+  const viewCenter = () => { const r = S.ui.svg.getBoundingClientRect(); return { x: (r.width / 2 - S.view.tx) / S.view.z, y: (r.height / 2 - S.view.ty) / S.view.z }; };
+
+  /* ══ templates ══════════════════════════════════════════════════════════ */
+  function nextAt() { const c = viewCenter(); S.casc = (S.casc + 1) % 6; return { x: c.x + S.casc * 26 - 60, y: c.y + S.casc * 22 - 50 }; }
+  async function placeTemplate(t, at) {
+    at = at || nextAt();
+    try {
+      snap();
+      let ids = [];
+      const host = S.sel.a.size === 1 ? C().amap.get([...S.sel.a][0]) : (S.hover && S.hover.atom) || null;
+      if (t.group) {
+        const lay = await layoutSmiles(t.smi);
+        if (host && !at.drop) ids = attachLayout(lay, host); else ids = placeLayout(lay, at.x, at.y);
+      } else if (t.rxn) { ids = await buildReaction(t, at); }
+      else if (t.smi) { ids = placeLayout(await layoutSmiles(t.smi), at.x, at.y); }
+      else if (t.mol) {
+        const m = t.mol, map = m.a.map(q => addAtom(at.x + q[1] * BL, at.y + q[2] * BL, q[0], false)); map.forEach(a => ids.push(a.id));
+        m.b.forEach(b => addBond(map[b[0]], map[b[1]], b[2], b[3]));
+      }
+      if (t.items) { const its = cloneItems(t.items); selectNone(); its.forEach(it => { shiftItem(it, at.x, at.y); delete it.id; const n = addItem(it); S.sel.i.add(n.id); }); }
+      else { selectAtoms(ids); }
+      changed();
+    } catch (err) { S.undo.pop(); CW.ui.toast(err.message || 'Could not insert that template', { kind: 'warn' }); }
+  }
+  async function buildReaction(t, at) {
+    const R = [], P = [];
+    for (const s of t.r) R.push(await layoutSmiles(s));
+    for (const s of t.p) P.push(await layoutSmiles(s));
+    const ext = l => { const xs = l.atoms.map(a => a.x), ys = l.atoms.map(a => a.y); return { w: Math.max.apply(null, xs) - Math.min.apply(null, xs) + 28, minx: Math.min.apply(null, xs) }; };
+    const gap = 46, alen = Math.max(130, Math.max((t.above || '').length, (t.below || '').length) * 7.2 + 30);
+    const all = R.map(ext), pall = P.map(ext);
+    const total = all.reduce((s, e) => s + e.w, 0) + (R.length - 1) * (gap + 14) + gap * 2 + alen + pall.reduce((s, e) => s + e.w, 0) + (P.length - 1) * (gap + 14);
+    let x = at.x - total / 2, ids = []; const items = [];
+    R.forEach((l, i) => { const e = all[i]; ids = ids.concat(placeLayout(l, x + e.w / 2, at.y)); x += e.w; if (i < R.length - 1) { items.push({ t: 'plus', x: x + gap / 2 + 7, y: at.y }); x += gap + 14; } });
+    x += gap; const ax = x; x += alen + gap;
+    items.push({ t: 'arrow', x1: ax, y1: at.y, x2: ax + alen, y2: at.y, k: t.eq ? 'eq' : 'fwd', a: t.above || '', b: t.below || '' });
+    P.forEach((l, i) => { const e = pall[i]; ids = ids.concat(placeLayout(l, x + e.w / 2, at.y)); x += e.w; if (i < P.length - 1) { items.push({ t: 'plus', x: x + gap / 2 + 7, y: at.y }); x += gap + 14; } });
+    selectNone(); S.sel.a = new Set(ids); items.forEach(it => { const n = addItem(it); S.sel.i.add(n.id); });
+    return ids;
+  }
+  async function insertFromText(txt, at) {
+    txt = (txt || '').trim(); if (!txt) return;
+    at = at || nextAt(); const G = CW.wbData.GROUPS;
+    const host = S.sel.a.size === 1 ? C().amap.get([...S.sel.a][0]) : null;
+    try {
+      if (/V2000|V3000/.test(txt)) { snap(); const lay = parseMb(txt); selectAtoms(placeLayout(lay, at.x, at.y)); changed(); return; }
+      if (G[txt] && host) { snap(); selectAtoms(attachLayout(await layoutSmiles(G[txt]), host)); changed(); return; }
+      const seq = peptideSmiles(txt);
+      if (seq) { snap(); selectAtoms(placeLayout(await layoutSmiles(seq), at.x, at.y)); changed(); return; }
+      if (!/\s/.test(txt)) { const lay = await layoutSmiles(G[txt] || txt); snap(); selectAtoms(placeLayout(lay, at.x, at.y)); changed(); return; }
+    } catch (_) { /* fall through to text */ }
+    snap(); const it = addItem({ t: 'text', x: at.x, y: at.y, s: txt, size: 18, anchor: 'start' }); selectNone(); S.sel.i.add(it.id); changed();
+  }
+  function peptideSmiles(txt, oneLetter) {
+    const D = CW.wbData, t = txt.replace(/\((\w{3})\)(\d+)/g, (m, a, n) => a.repeat(+n)).replace(/[\s\-–]/g, '');
+    const three = '(?:Gly|Ala|Val|Leu|Ile|Pro|Phe|Trp|Met|Ser|Thr|Cys|Tyr|Asn|Gln|Asp|Glu|Lys|Arg|His)+';
+    if (!(new RegExp('^H?' + three + '(?:OH|NH2)?$').test(t) || (oneLetter && /^H?[GAVLIPFWMSTCYNQDEKRH]{2,}(?:OH|NH2)?$/.test(t))) || t.length < 3) return null;
+    let body = t.replace(/^H(?=[A-Z])/, ''), end = 'O';
+    if (/NH2$/.test(body)) { body = body.slice(0, -3); end = 'N'; } else if (/OH$/.test(body)) body = body.slice(0, -2);
+    const is3 = /^(?:[A-Z][a-z]{2})+$/.test(body), codes = [];
+    if (is3) { const m = body.match(/[A-Z][a-z]{2}/g); for (const x of m) { if (!D.AA3[x]) return null; codes.push(D.AA3[x]); } }
+    else { for (const ch of body) { if (!(ch in D.SIDE)) return null; codes.push(ch); } }
+    if (codes.length < 2) return null;
+    let s = '';
+    codes.forEach((c, i) => {
+      if (c === 'P') s += 'N1CCC[C@H]1C(=O)'; else if (c === 'G') s += 'NCC(=O)'; else s += 'N[C@@H](' + D.SIDE[c] + ')C(=O)';
+    });
+    return s + end;
+  }
+
+  /* ══ structure info ═════════════════════════════════════════════════════ */
+  function molblockOf(ids) {
+    const atoms = C().atoms.filter(a => ids.has(a.id)), idx = new Map(atoms.map((a, i) => [a.id, i + 1])), bonds = C().bonds.filter(b => ids.has(b.a) && ids.has(b.b));
+    const k = 1.5 / BL; let mb = '\n  ChemWorkbench\n\n' + String(atoms.length).padStart(3) + String(bonds.length).padStart(3) + '  0  0  0  0  0  0  0  0999 V2000\n';
+    atoms.forEach(a => { mb += (a.x * k).toFixed(4).padStart(10) + (-a.y * k).toFixed(4).padStart(10) + '    0.0000 ' + a.el.padEnd(3) + ' 0  0  0  0  0  0  0  0  0  0  0  0\n'; });
+    bonds.forEach(b => { mb += String(idx.get(b.a)).padStart(3) + String(idx.get(b.b)).padStart(3) + String(b.o).padStart(3) + String(b.st === 1 ? 1 : b.st === 2 ? 6 : 0).padStart(3) + '\n'; });
+    const ch = atoms.filter(a => a.chg); for (let i = 0; i < ch.length; i += 8) { const g = ch.slice(i, i + 8); mb += 'M  CHG' + String(g.length).padStart(3) + g.map(a => String(idx.get(a.id)).padStart(4) + String(a.chg).padStart(4)).join('') + '\n'; }
+    return mb + 'M  END\n';
+  }
+  async function infoRows() {
+    const R = await CW.libs.need('rdkit'); const rows = [];
+    let comps = components();
+    if (S.info.only && S.sel.a.size) comps = [S.sel.a];
+    else if (S.sel.a.size && !S.info.all) { const picked = comps.filter(c => [...c].some(i => S.sel.a.has(i))); if (picked.length) comps = picked; }
+    // expand abbreviation labels on a scratch copy for the chemistry
+    const snapJson = JSON.stringify(S.doc), pi = S.pi, want = comps.slice();
+    if (C().atoms.some(a => a.lbl)) { try { await expandAbbrevs(false); } catch (_) { /* keep as is */ } reindex(); }
+    comps = S.info.only && S.sel.a.size ? [S.sel.a] : components().filter(c => want.some(o => [...o].some(i => c.has(i))));
+    for (const c of comps) {
+      const mb = molblockOf(c); let m = null, err = '';
+      try { m = R.get_mol(mb); } catch (e) { m = null; }
+      if (!m) { try { m = R.get_mol(mb, JSON.stringify({ sanitize: false })); err = 'unsanitised'; } catch (_) { m = null; } }
+      if (!m) { rows.push({ n: c.size, err: 'Not a valid structure (check labels and valences)' }); continue; }
+      try {
+        const smi = m.get_smiles(), j = JSON.parse(m.get_json()).molecules[0], cnt = {}; let chg = 0;
+        j.atoms.forEach(a => { const s = SYM[a.z || 6] || '?'; cnt[s] = (cnt[s] || 0) + 1; if (a.impHs) cnt.H = (cnt.H || 0) + a.impHs; chg += (a.chg || 0); });
+        let desc = {}; try { desc = JSON.parse(m.get_descriptors()); } catch (_) { /* optional */ }
+        let inchi = ''; try { if (m.get_inchi) inchi = m.get_inchi(); } catch (_) { /* optional */ }
+        const keys = Object.keys(cnt).sort(), order = cnt.C ? ['C', 'H'].filter(x => cnt[x]).concat(keys.filter(x => x !== 'C' && x !== 'H')) : keys;
+        const SUBN = '₀₁₂₃₄₅₆₇₈₉', sub = n => n > 1 ? String(n).replace(/\d/g, d => SUBN[d]) : '';
+        let formula = order.map(x => x + sub(cnt[x])).join('') + (chg ? (Math.abs(chg) > 1 ? Math.abs(chg) : '') + (chg > 0 ? '⁺' : '⁻') : '');
+        rows.push({ n: c.size, smi, formula, mw: desc.amw, em: desc.exactmw, logp: desc.CrippenClogP, tpsa: desc.tpsa, hbd: desc.NumHBD !== undefined ? desc.NumHBD : desc.lipinskiHBD, hba: desc.NumHBA !== undefined ? desc.NumHBA : desc.lipinskiHBA, rot: desc.NumRotatableBonds, inchi, mb, err });
+      } finally { m.delete(); }
+    }
+    S.doc = JSON.parse(snapJson); S.pi = pi; reindex();
+    return rows;
+  }
+  let infoTok = 0;
+  async function refreshInfo() {
+    const box = S.ui.infoBody; if (!box) return; const tok = ++infoTok;
+    if (!C().atoms.length) { box.innerHTML = '<p class="cw-muted">Draw a structure, and its formula, SMILES and mass appear here.</p>'; return; }
+    let rows; try { rows = await infoRows(); } catch (e) { if (tok === infoTok) box.innerHTML = '<p class="cw-muted">The chemistry engine is not available yet.</p>'; return; }
+    if (tok !== infoTok) return;
+    box.innerHTML = '';
+    const bad = problems().length;
+    if (bad) box.appendChild(el('div', 'wb-warn', [bad + ' atom(s) have too many bonds — ringed in red on the canvas.']));
+    rows.forEach((r, i) => {
+      const card = el('div', 'wb-mol');
+      if (r.err && !r.smi) { card.appendChild(el('div', 'cw-muted', [r.err])); box.appendChild(card); return; }
+      card.appendChild(el('div', 'wb-formula', [r.formula]));
+      const kv = [['Mol. weight', r.mw !== undefined ? r.mw.toFixed(2) : '–'], ['Exact mass', r.em !== undefined ? r.em.toFixed(4) : '–'], ['cLogP', r.logp !== undefined ? r.logp.toFixed(2) : '–'], ['TPSA', r.tpsa !== undefined ? r.tpsa.toFixed(1) : '–'], ['HBD / HBA', (r.hbd !== undefined ? r.hbd : '–') + ' / ' + (r.hba !== undefined ? r.hba : '–')], ['Rot. bonds', r.rot !== undefined ? r.rot : '–']];
+      card.appendChild(el('div', 'wb-kv', kv.map(p => el('div', null, [el('span', 'cw-muted', [p[0]]), el('b', null, [String(p[1])])]))));
+      card.appendChild(el('div', 'wb-smi', [r.smi]));
+      const row = el('div', 'wb-btnrow', []);
+      row.appendChild(CW.ui.btn({ label: 'Copy SMILES', small: true, onClick: () => CW.ui.copy ? CW.ui.copy(r.smi, 'SMILES') : navigator.clipboard.writeText(r.smi) }));
+      row.appendChild(CW.ui.btn({ label: 'Use in tools', small: true, variant: 'primary', onClick: () => { CW.mol.setMolblock(r.mb, { source: 'whiteboard' }).then(() => CW.ui.toast('Sent to the other tools', { kind: 'ok', ms: 1600 }), er => CW.ui.toast(er.message, { kind: 'warn' })); } }));
+      card.appendChild(row);
+      if (r.inchi) card.appendChild(el('details', 'wb-inchi', [el('summary', null, ['InChI']), el('code', null, [r.inchi])]));
+      box.appendChild(card);
+    });
+  }
+
+  /* ══ files / export ═════════════════════════════════════════════════════ */
+  function saveFile() { CW.export.json(S.doc, 'whiteboard.cwdraw.json'); }
+  function openFile() {
+    const inp = el('input', { type: 'file', accept: '.json,.cwdraw,.mol,.sdf,.txt,.smi' });
+    inp.addEventListener('change', async () => {
+      const f = inp.files[0]; if (!f) return; const txt = await f.text();
+      try { const d = JSON.parse(txt); if (d && d.pages) { snap(); S.doc = d; S.pi = 0; selectNone(); changed(); fit(); return; } } catch (_) { /* not JSON */ }
+      insertFromText(txt);
+    });
+    inp.click();
+  }
+  function figure(kind, whole) {
+    selectNone(); const ctx = C();
+    const fig = whole ? { w: PAGE_W, h: PAGE_H, svg: '<svg xmlns="' + NS + '" width="' + PAGE_W + '" height="' + PAGE_H + '" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '"><rect width="100%" height="100%" fill="#fff"/>' + sceneSvg(ctx) + '</svg>' } : figureSvg(ctx, 14, kind !== 'svg');
+    if (!ctx.atoms.length && !ctx.items.length) { CW.ui.toast('The page is empty', { kind: 'info' }); return null; }
+    return fig;
+  }
+  async function pngBlob(fig, scale) {
+    return new Promise((res, rej) => {
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(fig.w * scale); c.height = Math.round(fig.h * scale); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('PNG failed')), 'image/png'); };
+      img.onerror = () => rej(new Error('Could not render the figure')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fig.svg);
+    });
+  }
+  async function exportFig(kind) {
+    const fig = figure(kind, S.opt.exportPage); if (!fig) return;
+    try {
+      if (kind === 'svg') CW.export.textFile(fig.svg, 'figure.svg', 'image/svg+xml');
+      else if (kind === 'png') CW.export.download(await pngBlob(fig, 3), 'figure.png');
+      else if (kind === 'copy') { const b = await pngBlob(fig, 3); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); CW.ui.toast('Figure copied as PNG', { kind: 'ok', ms: 1600 }); }
+      else if (kind === 'pdf') { const d = el('div', null, []); d.innerHTML = fig.svg; d.style.cssText = 'background:#fff;padding:12px;width:' + Math.min(fig.w, 900) + 'px'; d.firstChild.style.maxWidth = '100%'; d.firstChild.style.height = 'auto'; document.body.appendChild(d); try { await CW.export.pdfFromElement(d, { title: 'Figure', filename: 'figure' }); } finally { d.remove(); } }
+      else if (kind === 'mol') { const rows = await infoRows(); if (rows[0] && rows[0].mb) CW.export.textFile(rows[0].mb, 'structure.mol', 'chemical/x-mdl-molfile'); else CW.ui.toast('No structure to export', { kind: 'info' }); }
+    } catch (e) { CW.ui.toast(e.message || 'Export failed', { kind: 'warn' }); }
+  }
+  function pasteText() {
+    editBox({ x: 80, y: 80 }, [{ k: 's', label: 'Paste a SMILES, molfile, peptide sequence (HAlaGlyOH) or text', v: '', area: true }], v => insertFromText(v.s));
+  }
+
+  /* ══ align / transform ══════════════════════════════════════════════════ */
+  function units() {
+    const us = [], seen = new Set();
+    C().atoms.forEach(a => { if (S.sel.a.has(a.id) && !seen.has(a.id)) { const c = [...comp(a.id)].filter(i => S.sel.a.has(i)); c.forEach(i => seen.add(i)); us.push({ atoms: c, items: [] }); } });
+    C().items.forEach(i => { if (S.sel.i.has(i.id)) us.push({ atoms: [], items: [i] }); });
+    us.forEach(u => { u.box = boxOfCtx({ atoms: u.atoms.map(i => C().amap.get(i)), items: u.items }); });
+    return us;
+  }
+  function moveUnit(u, dx, dy) { u.atoms.forEach(i => { const a = C().amap.get(i); a.x += dx; a.y += dy; }); u.items.forEach(i => shiftItem(i, dx, dy)); }
+  function align(kind) {
+    const us = units(); if (us.length < 2 && !/^(fh|fv|rot)/.test(kind)) { CW.ui.toast('Select two or more objects to align', { kind: 'info' }); return; }
+    snap();
+    const b = us.map(u => u.box), mn = i => Math.min.apply(null, b.map(x => x[i])), mx = i => Math.max.apply(null, b.map(x => x[i]));
+    if (kind === 'left') us.forEach(u => moveUnit(u, mn(0) - u.box[0], 0));
+    else if (kind === 'right') us.forEach(u => moveUnit(u, mx(2) - u.box[2], 0));
+    else if (kind === 'center') us.forEach(u => moveUnit(u, (mn(0) + mx(2)) / 2 - (u.box[0] + u.box[2]) / 2, 0));
+    else if (kind === 'top') us.forEach(u => moveUnit(u, 0, mn(1) - u.box[1]));
+    else if (kind === 'bottom') us.forEach(u => moveUnit(u, 0, mx(3) - u.box[3]));
+    else if (kind === 'middle') us.forEach(u => moveUnit(u, 0, (mn(1) + mx(3)) / 2 - (u.box[1] + u.box[3]) / 2));
+    else if (kind === 'dh' || kind === 'dv') {
+      const h = kind === 'dh', s = us.slice().sort((p, q) => h ? p.box[0] - q.box[0] : p.box[1] - q.box[1]); const tot = s.reduce((t, u) => t + (h ? u.box[2] - u.box[0] : u.box[3] - u.box[1]), 0), span = h ? mx(2) - mn(0) : mx(3) - mn(1), gap = (span - tot) / (s.length - 1); let pos = h ? mn(0) : mn(1);
+      s.forEach(u => { const sz = h ? u.box[2] - u.box[0] : u.box[3] - u.box[1]; moveUnit(u, h ? pos - u.box[0] : 0, h ? 0 : pos - u.box[1]); pos += sz + gap; });
+    }
+    changed();
+  }
+  function transform(kind) {
+    if (!S.sel.a.size && !S.sel.i.size) { CW.ui.toast('Select something first', { kind: 'info' }); return; }
+    const b = selectionBox(), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; snap();
+    const ang = kind === 'r15' ? Math.PI / 12 : kind === 'l15' ? -Math.PI / 12 : kind === 'r90' ? Math.PI / 2 : kind === 'r180' ? Math.PI : 0, c = Math.cos(ang), s = Math.sin(ang);
+    const P = (x, y) => kind === 'fh' ? [2 * cx - x, y] : kind === 'fv' ? [x, 2 * cy - y] : [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
+    C().atoms.forEach(a => { if (S.sel.a.has(a.id)) { const p = P(a.x, a.y); a.x = p[0]; a.y = p[1]; } });
+    if (kind === 'fh' || kind === 'fv') C().bonds.forEach(bd => { if (S.sel.a.has(bd.a) && S.sel.a.has(bd.b) && bd.st) bd.st = bd.st === 1 ? 2 : 1; });
+    C().items.forEach(i => {
+      if (!S.sel.i.has(i.id)) return;
+      if (i.t === 'arrow') { const p = P(i.x1, i.y1), q = P(i.x2, i.y2); i.x1 = p[0]; i.y1 = p[1]; i.x2 = q[0]; i.y2 = q[1]; }
+      else if (i.t === 'curly') { i.p = P(i.p[0], i.p[1]); i.c = P(i.c[0], i.c[1]); i.q = P(i.q[0], i.q[1]); }
+      else { const bb = itemBox(i), p = P((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2); shiftItem(i, p[0] - (bb[0] + bb[2]) / 2, p[1] - (bb[1] + bb[3]) / 2); }
+    });
+    changed();
+  }
+  async function cleanUp() {
+    const ids = S.sel.a.size ? S.sel.a : new Set(C().atoms.map(a => a.id)); if (!ids.size) return;
+    const R = await CW.libs.need('rdkit'); let n = 0;
+    for (const c of components()) {
+      if (![...c].some(i => ids.has(i))) continue;
+      const atoms = C().atoms.filter(a => c.has(a.id)), mb = molblockOf(c); let m = null; try { m = R.get_mol(mb); } catch (_) { m = null; }
+      if (!m) continue;
+      try {
+        m.set_new_coords(); const lay = parseMb(m.get_molblock()), o = atoms.reduce((s, a) => [s[0] + a.x, s[1] + a.y], [0, 0]); snap();
+        atoms.forEach((a, i) => { if (lay.atoms[i]) { a.x = o[0] / atoms.length + lay.atoms[i].x; a.y = o[1] / atoms.length + lay.atoms[i].y; } });
+        const bonds = C().bonds.filter(b => c.has(b.a)); bonds.forEach((b, i) => { if (lay.bonds[i]) { b.st = lay.bonds[i].st; } }); n++;
+      } finally { m.delete(); }
+    }
+    if (n) changed(); else CW.ui.toast('Nothing could be cleaned (check valences)', { kind: 'info' });
+  }
+
+  /* ══ UI ═════════════════════════════════════════════════════════════════ */
+  const ICON = {
+    select: '<path d="M6 3l12 9-5.5 1 3 6-2.5 1.2-3-6.2L6 17z"/>', erase: '<path d="M4 15l8-9 7 6-6 7H8zM9 19h11"/>',
+    b1: '<path d="M5 19L19 5"/>', b2: '<path d="M4 17L17 4M7 20L20 7"/>', b3: '<path d="M3 15L15 3M6 18L18 6M9 21L21 9"/>',
+    wedge: '<path d="M5 19L19 6l-4 12z" fill="currentColor"/>', hash: '<path d="M5 19l1-1M8 17l2-2M11 14l3-3M14 12l4-4M17 9l3-3" stroke-width="2.2"/>', chain: '<path d="M3 15l4-6 4 6 4-6 4 6"/>',
+    ring: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>', elem: '<path d="M7 18V6l10 12V6"/>', charge: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+    text: '<path d="M5 6h14M12 6v13"/>', plus: '<path d="M12 5v14M5 12h14"/>', arrow: '<path d="M3 12h16M14 7l5 5-5 5"/>', curly: '<path d="M5 18C5 8 13 5 19 9M15 6l4 3-4 3"/>',
+    bracket: '<path d="M9 4H5v16h4M15 4h4v16h-4"/>', shape: '<rect x="4" y="6" width="16" height="12" rx="2"/>'
+  };
+  const TOOLS = [['select', 'Select and move (Esc)'], ['erase', 'Erase (E)'], null, ['b1', 'Single bond (1)'], ['b2', 'Double bond (2)'], ['b3', 'Triple bond (3)'], ['wedge', 'Wedge bond (W)'], ['hash', 'Hashed bond (Q)'], ['chain', 'Zig-zag chain (Z)'], ['ring', 'Rings (3–9, R)'], ['elem', 'Element'], ['charge', 'Charge (+ / −)'], null, ['text', 'Text (T)'], ['plus', 'Plus sign (P)'], ['arrow', 'Reaction arrow (A)'], ['curly', 'Curly arrow (M)'], ['bracket', 'Brackets'], ['shape', 'Shapes']];
+  const HINTS = {
+    select: 'Click to select, drag to move: an atom alone snaps to the bond length and clean angles (hold Shift for free). Double-click a bond for the whole molecule, an atom to type an element or group.',
+    erase: 'Click or drag over atoms, bonds and objects to erase them.', b1: 'Click empty space for a bond, click an atom to grow one, drag to aim it. Click a bond to cycle single, double, triple.', b2: 'Draws double bonds; click a bond to make it double.', b3: 'Draws triple bonds; click a bond to make it triple.',
+    wedge: 'Drag from the stereocentre (narrow end first). Click a bond to cycle wedge, hash, plain.', hash: 'Drag from the stereocentre. Click a bond to toggle hashed.', chain: 'Drag to draw a zig-zag chain; the length follows the pointer.',
+    ring: 'Click empty space for a ring, an atom to grow one, a bond to fuse one. Choose the size above.', elem: 'Click an atom to set the element, or click empty space to place one. Choose the element above.', charge: 'Click an atom to add the charge chosen above.',
+    text: 'Click to type. H2O and Pd(PPh3)4 get subscripts automatically; use ^+ or ^2− for superscripts.', plus: 'Click to place a plus sign.', arrow: 'Drag to draw an arrow; double-click it to write reagents above and conditions below.', curly: 'Drag from a lone pair or bond to an atom or bond to push electrons. Choose a full or half-headed arrow above.', bracket: 'Drag a rectangle for square brackets; double-click to label them (n).', shape: 'Drag to draw the shape chosen above.'
+  };
+  function syncTools() {
+    S.ui.pal.querySelectorAll('.wb-tool').forEach(b => b.classList.toggle('on', b.dataset.tool === S.tool));
+    drawOptions(); S.ui.hint.textContent = HINTS[S.tool] || '';
+    if (S.ui.svg) S.ui.svg.style.cursor = S.tool === 'select' ? 'default' : 'crosshair';
+  }
+  function chips(list, cur, on, cls) {
+    const row = el('div', 'wb-opts-row ' + (cls || ''));
+    list.forEach(x => { const b = el('button', { type: 'button', class: 'wb-chip' + (x.on !== undefined ? (x.on ? ' on' : '') : (x.v === cur ? ' on' : '')), title: x.t || '' }, [x.l]); b.addEventListener('click', () => on(x.v, b)); row.appendChild(b); });
+    return row;
+  }
+  function drawOptions() {
+    const box = S.ui.opts; box.innerHTML = ''; const t = S.tool, o = S.opt;
+    const add = n => box.appendChild(n);
+    if (t === 'ring') add(chips([3, 4, 5, 6, 7, 8, 9].map(n => ({ v: n, l: String(n) })).concat([{ v: 'bz', l: 'Benzene', on: o.n === 6 && o.bz }]), o.n === 6 && o.bz ? 'bz' : o.n, v => { if (v === 'bz') { o.n = 6; o.bz = true; } else { o.n = v; o.bz = false; } drawOptions(); }));
+    else if (t === 'elem') { add(chips(['C', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I', 'B', 'Si', 'H', 'Na', 'Li', 'Mg', 'Fe', 'Pd', 'Cu'].map(x => ({ v: x, l: x })), o.el, v => { o.el = v; drawOptions(); })); const inp = el('input', { class: 'cw-input wb-mini', placeholder: 'other', maxlength: 2 }); inp.addEventListener('change', () => { const s = inp.value.trim(); const c = s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : ''; if (ELEMS.has(c)) { o.el = c; drawOptions(); } else CW.ui.toast('Unknown element', { kind: 'warn' }); }); add(inp); }
+    else if (t === 'charge') add(chips([{ v: 1, l: '+ positive' }, { v: -1, l: '− negative' }], o.charge, v => { o.charge = v; drawOptions(); }));
+    else if (t === 'arrow') add(chips([{ v: 'fwd', l: '→', t: 'Forward' }, { v: 'eq', l: '⇌', t: 'Equilibrium' }, { v: 'res', l: '↔', t: 'Resonance' }, { v: 'retro', l: '⇒', t: 'Retrosynthesis' }, { v: 'nr', l: '→✕', t: 'No reaction' }], o.arrow, v => { o.arrow = v; if (S.sel.i.size === 1) { const it = C().items.find(x => S.sel.i.has(x.id) && x.t === 'arrow'); if (it) { snap(); it.k = v; changed(); } } drawOptions(); }));
+    else if (t === 'curly') add(chips([{ v: false, l: 'Electron pair (full head)' }, { v: true, l: 'Single electron (fish-hook)' }], o.half, v => { o.half = v; drawOptions(); }));
+    else if (t === 'shape') add(chips([{ v: 'rect', l: 'Rectangle' }, { v: 'round', l: 'Rounded' }, { v: 'ellipse', l: 'Ellipse' }, { v: 'line', l: 'Line' }, { v: 'dash', l: 'Dashed box' }], o.shape, v => { o.shape = v; drawOptions(); }));
+    if (t === 'curly') add(chips([{ v: false, l: 'Curve ↶', on: !o.flip }, { v: true, l: 'Curve ↷', on: o.flip }], o.flip, v => { o.flip = v; drawOptions(); }));
+    box.style.display = box.children.length ? '' : 'none';
+  }
+  function menuBtn(label, icon, items) {
+    const wrap = el('div', 'wb-menu'), b = CW.ui.btn({ label, icon, small: true, onClick: () => { const open = wrap.classList.toggle('open'); if (open) setTimeout(() => document.addEventListener('click', function f(ev) { if (!wrap.contains(ev.target) || ev.target.closest('.wb-menu-item')) { wrap.classList.remove('open'); document.removeEventListener('click', f); } }), 0); } });
+    const list = el('div', 'wb-menu-list', items.map(it => it === '-' ? el('hr') : el('button', { type: 'button', class: 'wb-menu-item' }, [it[0]])));
+    list.querySelectorAll('.wb-menu-item').forEach((n, i) => n.addEventListener('click', items.filter(x => x !== '-')[i][1]));
+    wrap.appendChild(b); wrap.appendChild(list); return wrap;
+  }
+  function panel(id, title, body, open) {
+    let st = {}; try { st = JSON.parse(localStorage.getItem('cw.wb.panels') || '{}'); } catch (_) { /* optional */ }
+    const isOpen = st[id] === undefined ? open : st[id];
+    const sec = el('section', 'wb-panel' + (isOpen ? '' : ' folded')), head = el('button', { type: 'button', class: 'wb-panel-h', 'aria-expanded': String(isOpen) }, [el('span', null, [title]), el('span', 'wb-chev', ['▾'])]);
+    head.addEventListener('click', () => { const f = sec.classList.toggle('folded'); head.setAttribute('aria-expanded', String(!f)); st[id] = !f; try { localStorage.setItem('cw.wb.panels', JSON.stringify(st)); } catch (_) { /* optional */ } if (id === 'info' && !f) refreshInfo(); if (id === 'tpl' && !f) drawTemplates(); });
+    sec.appendChild(head); sec.appendChild(el('div', 'wb-panel-b', [body])); return sec;
+  }
+
+  /* template panel */
+  S.tcat = 'rings'; S.tq = '';
+  async function thumb(t) {
+    const key = t.cat + '|' + t.n; if (S.tcache.has(key)) return S.tcache.get(key);
+    let ctx = null;
+    if (t.rxn) { return ''; }
+    if (t.smi) { const lay = await layoutSmiles(t.smi); ctx = lay2ctx(lay); }
+    else if (t.mol) ctx = lay2ctx({ atoms: t.mol.a.map(q => ({ el: q[0], x: q[1] * BL, y: q[2] * BL })), bonds: t.mol.b.map(b => ({ a: b[0], b: b[1], o: b[2], st: b[3] })) });
+    else if (t.items) ctx = { atoms: [], bonds: [], items: cloneItems(t.items).map((i, k) => Object.assign(i, { id: k })), amap: new Map(), adj: new Map() };
+    const f = figureSvg(ctx, 6, false); const sv = f.svg.replace(/width="[\d.]+" height="[\d.]+"/, 'width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
+    S.tcache.set(key, sv); return sv;
+  }
+  function lay2ctx(lay) {
+    const atoms = lay.atoms.map((a, i) => Object.assign({ id: i }, a)), amap = new Map(atoms.map(a => [a.id, a])), adj = new Map(atoms.map(a => [a.id, []])), bonds = lay.bonds.map((b, i) => ({ id: i, a: b.a, b: b.b, o: b.o, st: b.st }));
+    bonds.forEach(b => { adj.get(b.a).push({ n: b.b, b }); adj.get(b.b).push({ n: b.a, b }); });
+    return { atoms, bonds, items: [], amap, adj };
+  }
+  let tplTok = 0;
+  async function drawTemplates() {
+    const host = S.ui.tplList; if (!host || host.closest('.folded')) return; const tok = ++tplTok;
+    const D = CW.wbData, cat = D.cats.find(c => c.id === S.tcat), q = S.tq.toLowerCase();
+    if (S.tcat === 'bio') { drawBio(host, tok); return; }
+    let list = q ? D.cats.reduce((a, c) => a.concat(c.items), []).filter(t => t.n.toLowerCase().includes(q)) : cat.items;
+    host.innerHTML = '';
+    if (!list.length) { host.appendChild(el('p', 'cw-muted', ['Nothing matches — press Enter in the box above to try it as a group, SMILES or peptide sequence.'])); return; }
+    const groupMode = !q && S.tcat === 'groups';
+    const grid = el('div', groupMode ? 'wb-chips' : 'wb-grid'); host.appendChild(grid);
+    const cards = list.map(t => {
+      let c;
+      if (t.group && groupMode) { c = el('button', { type: 'button', class: 'wb-gchip', title: 'Click to attach to the selected atom (Shift: use as a label)' }, [t.n]); }
+      else c = el('button', { type: 'button', class: 'wb-card', draggable: 'true', title: t.n + (t.rxn ? ' — scheme with arrow and conditions' : '') }, [el('div', 'wb-thumb'), el('span', null, [t.n])]);
+      c.addEventListener('click', e => { if (t.group && e.shiftKey && host) { applyLabel(t.n); } else placeTemplate(t); });
+      c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/cw-wb', t.cat + '|' + t.n); e.dataTransfer.effectAllowed = 'copy'; });
+      grid.appendChild(c); return { t, c };
+    });
+    for (const { t, c } of cards) {
+      if (tok !== tplTok) return;
+      const th = c.querySelector('.wb-thumb'); if (!th) continue;
+      if (t.rxn) { th.innerHTML = '<svg viewBox="0 0 120 50"><path d="M10 25h70M72 18l9 7-9 7M95 25h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="25" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="107" cy="25" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'; continue; }
+      try { th.innerHTML = await thumb(t); } catch (_) { th.textContent = '·'; }
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  function applyLabel(name) {
+    const a = S.sel.a.size === 1 ? C().amap.get([...S.sel.a][0]) : (S.hover && S.hover.atom);
+    if (!a) { CW.ui.toast('Select an atom first', { kind: 'info' }); return; }
+    mutate(() => { a.lbl = name; a.el = a.el || 'C'; });
+  }
+  function dropOnCanvas(e) {
+    const d = e.dataTransfer.getData('text/cw-wb'); if (!d) { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); f.text().then(txt => { try { const j = JSON.parse(txt); if (j.pages) { snap(); S.doc = j; S.pi = 0; changed(); fit(); return; } } catch (_) { /* not JSON */ } insertFromText(txt); }); } return; }
+    e.preventDefault(); const [cat, n] = d.split('|'); const c = CW.wbData.cats.find(x => x.id === cat); const t = c && c.items.find(x => x.n === n); if (!t) return;
+    const w = toWorld(e); placeTemplate(t, { x: w.x, y: w.y, drop: true });
+  }
+
+
+  /* ── Bio graphics: Bioicons, loaded online (never stored in this app) ─────── */
+  const BIO = { list: null, loading: null, cat: 'All', n: 60 };
+  const BIO_CDN = 'https://cdn.jsdelivr.net/gh/duerrsimon/bioicons@main/static/icons/';
+  const LIC = { 'cc-0': 'CC0 1.0', 'cc-by-3.0': 'CC BY 3.0', 'cc-by-4.0': 'CC BY 4.0', 'cc-by-sa-3.0': 'CC BY-SA 3.0', 'cc-by-sa-4.0': 'CC BY-SA 4.0', mit: 'MIT', bsd: 'BSD', 'public-domain': 'Public domain' };
+  const bioUrl = e => BIO_CDN + e.path.split('/').map(encodeURIComponent).join('/');
+  function parseBio(path) {
+    const p = path.split('/'), name = p[p.length - 1].replace(/\.svg$/, '').replace(/[_-]+/g, ' ');
+    return { path, lic: p[0], cat: (p[1] || '').replace(/[_-]+/g, ' '), author: p.length > 3 ? p[2].replace(/[_-]+/g, ' ') : '', n: name };
+  }
+  function loadBio() {
+    if (BIO.list) return Promise.resolve(BIO.list);
+    if (BIO.loading) return BIO.loading;
+    BIO.loading = (async () => {
+      try { const c = JSON.parse(localStorage.getItem('cw.wb.bio') || 'null'); if (c && c.t > Date.now() - 7 * 864e5 && c.l.length) { BIO.list = c.l.map(parseBio); return BIO.list; } } catch (_) { /* refetch */ }
+      const r = await fetch('https://api.github.com/repos/duerrsimon/bioicons/git/trees/main?recursive=1');
+      if (!r.ok) throw new Error('GitHub answered HTTP ' + r.status + ' (rate limit?). Try again in a few minutes.');
+      const j = await r.json(), paths = j.tree.filter(x => x.path.startsWith('static/icons/') && x.path.endsWith('.svg')).map(x => x.path.slice(13));
+      try { localStorage.setItem('cw.wb.bio', JSON.stringify({ t: Date.now(), l: paths })); } catch (_) { /* optional */ }
+      BIO.list = paths.map(parseBio);
+      return BIO.list;
+    })();
+    BIO.loading.catch(() => { BIO.loading = null; });
+    return BIO.loading;
+  }
+  function cleanSvg(txt) {
+    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml'), root = doc.documentElement;
+    if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('That graphic could not be read');
+    root.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video').forEach(n => n.remove());
+    root.querySelectorAll('*').forEach(n => {
+      [...n.attributes].forEach(a => {
+        const v = a.value || '';
+        if (/^on/i.test(a.name) || /javascript:/i.test(v)) n.removeAttribute(a.name);
+        if ((a.name === 'href' || a.name === 'xlink:href') && !v.startsWith('#') && !v.startsWith('data:image/')) n.removeAttribute(a.name);
+      });
+    });
+    let vb = root.getAttribute('viewBox');
+    const w = parseFloat(root.getAttribute('width')), h = parseFloat(root.getAttribute('height'));
+    if (!vb) { if (w > 0 && h > 0) vb = '0 0 ' + w + ' ' + h; else throw new Error('That graphic has no size'); }
+    const q = vb.split(/[\s,]+/).map(Number);
+    if (q.length !== 4 || !(q[2] > 0) || !(q[3] > 0)) throw new Error('That graphic has no size');
+    return { vb: q.join(' '), ratio: q[3] / q[2], svg: root.innerHTML.replace(/\sxmlns(:\w+)?="[^"]*"/g, '') };
+  }
+  async function insertBio(e, at) {
+    try {
+      const r = await fetch(bioUrl(e));
+      if (!r.ok) throw new Error('Could not download that graphic (HTTP ' + r.status + ')');
+      const txt = await r.text();
+      if (txt.length > 600000) throw new Error('That graphic is too large to draw smoothly');
+      const g = cleanSvg(txt); at = at || nextAt(); snap();
+      const w = 130;
+      const it = addItem({ t: 'svg', x: at.x - w / 2, y: at.y - w * g.ratio / 2, w, h: w * g.ratio, vb: g.vb, svg: g.svg, credit: e.n + (e.author ? ' by ' + e.author : '') + ' — Bioicons, ' + (LIC[e.lic] || e.lic), link: 'https://bioicons.com/?query=' + encodeURIComponent(e.n) });
+      selectNone(); S.sel.i.add(it.id); changed();
+    } catch (err) { CW.ui.toast(err.message || 'Could not insert that graphic', { kind: 'warn' }); }
+  }
+  async function drawBio(host, tok) {
+    host.innerHTML = '';
+    host.appendChild(el('p', 'cw-muted wb-note', ['Biology and lab artwork from Bioicons (about 2,800 SVG icons). It is loaded from the internet when you open this list and is not stored in the app. Each icon keeps its licence; the credit shows when you select it.']));
+    host.appendChild(el('div', 'wb-btnrow', [['Servier Medical Art', 'https://smart.servier.com/'], ['NIAID BioArt', 'https://bioart.niaid.nih.gov/']].map(x => el('a', { class: 'cw-btn sm', href: x[1], target: '_blank', rel: 'noopener noreferrer' }, [x[0] + ' ↗']))));
+    host.appendChild(el('p', 'cw-muted wb-note', ['Servier and NIAID do not let web pages read their libraries, so they open on their own sites: download an SVG there and drop it onto the board.']));
+    const body = el('div', null, [el('p', 'cw-muted', ['Loading the icon list…'])]);
+    host.appendChild(body);
+    let list;
+    try { list = await loadBio(); } catch (e) { if (tok === tplTok) body.innerHTML = '<p class="cw-muted">' + esc(e.message || 'Could not load the icon list (no internet?).') + '</p>'; return; }
+    if (tok !== tplTok) return;
+    const q = S.tq.toLowerCase(), cats = ['All'].concat(Array.from(new Set(list.map(x => x.cat))).sort());
+    const fl = list.filter(x => (BIO.cat === 'All' || x.cat === BIO.cat) && (!q || (x.n + ' ' + x.cat + ' ' + x.author).toLowerCase().includes(q)));
+    body.innerHTML = '';
+    const sel = el('select', { class: 'cw-input', 'aria-label': 'Icon category' });
+    cats.forEach(c => { const o = el('option', { value: c }, [c]); if (c === BIO.cat) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', () => { BIO.cat = sel.value; BIO.n = 60; drawTemplates(); });
+    body.appendChild(sel);
+    body.appendChild(el('div', 'wb-sub', [fl.length + ' icons']));
+    const grid = el('div', 'wb-grid');
+    body.appendChild(grid);
+    fl.slice(0, BIO.n).forEach(x => {
+      const c = el('button', { type: 'button', class: 'wb-card', title: x.n + ' — ' + (LIC[x.lic] || x.lic) + (x.author ? ', ' + x.author : '') }, [el('div', 'wb-thumb'), el('span', null, [x.n])]);
+      const im = el('img', { loading: 'lazy', alt: x.n, src: bioUrl(x), referrerpolicy: 'no-referrer' });
+      im.style.cssText = 'max-width:100%;max-height:100%';
+      c.firstChild.appendChild(im);
+      c.addEventListener('click', () => insertBio(x));
+      grid.appendChild(c);
+    });
+    if (fl.length > BIO.n) body.appendChild(el('div', 'wb-btnrow', [CW.ui.btn({ label: 'Show more (' + (fl.length - BIO.n) + ')', small: true, onClick: () => { BIO.n += 60; drawTemplates(); } })]));
+  }
+
+  /* drawings (saved in the browser) */
+  function loadSaved() { try { return JSON.parse(localStorage.getItem('cw.wb.saved') || '{}'); } catch (_) { return {}; } }
+  function drawDrawings() {
+    const host = S.ui.drawList; if (!host) return; host.innerHTML = '';
+    const saved = loadSaved(), names = Object.keys(saved);
+    host.appendChild(el('div', 'wb-btnrow', [CW.ui.btn({ label: 'Save in this browser', small: true, icon: 'check', onClick: () => editBox({ x: 120, y: 90 }, [{ k: 'n', label: 'Name this drawing', v: 'Drawing ' + (names.length + 1) }], v => { if (!v.n) return; const s = loadSaved(); s[v.n] = S.doc; try { localStorage.setItem('cw.wb.saved', JSON.stringify(s)); CW.ui.toast('Saved', { kind: 'ok', ms: 1200 }); } catch (_) { CW.ui.toast('Browser storage is full or blocked', { kind: 'warn' }); } drawDrawings(); }) })]));
+    host.appendChild(el('div', 'wb-sub', ['Saved in this browser']));
+    if (!names.length) host.appendChild(el('p', 'cw-muted', ['Nothing saved yet.']));
+    names.forEach(n => {
+      const row = el('div', 'wb-saved', [el('button', { type: 'button', class: 'wb-link' }, [n]), el('button', { type: 'button', class: 'wb-x', 'aria-label': 'Delete ' + n }, ['×'])]);
+      row.children[0].addEventListener('click', () => { snap(); S.doc = JSON.parse(JSON.stringify(saved[n])); S.pi = 0; selectNone(); changed(); fit(); });
+      row.children[1].addEventListener('click', () => { const s = loadSaved(); delete s[n]; try { localStorage.setItem('cw.wb.saved', JSON.stringify(s)); } catch (_) { /* optional */ } drawDrawings(); });
+      host.appendChild(row);
+    });
+    host.appendChild(el('div', 'wb-sub', ['Examples']));
+    [['Aspirin synthesis', 'asp'], ['SN2 with curved arrows', 'sn2'], ['Ethanol → ethyl acetate', 'est']].forEach(x => { const b = el('button', { type: 'button', class: 'wb-link' }, [x[0]]); b.addEventListener('click', () => example(x[1])); host.appendChild(el('div', 'wb-saved', [b])); });
+    host.appendChild(el('div', 'wb-btnrow', [CW.ui.btn({ label: 'Open file…', small: true, onClick: openFile }), CW.ui.btn({ label: 'Save file', small: true, onClick: saveFile })]));
+  }
+  async function example(id) {
+    snap(); S.doc = { v: 1, pages: [newPage('Page 1')] }; S.pi = 0; reindex(); selectNone();
+    const at = { x: 700, y: 440 };
+    try {
+      if (id === 'asp') { const x = Object.assign({ cat: 'reactions', rxn: true }, { r: ['Oc1ccccc1C(=O)O', 'CC(=O)OC(C)=O'], p: ['CC(=O)Oc1ccccc1C(=O)O'], above: 'H₂SO₄ (cat.)', below: '60 °C' }); await buildReaction(x, at); addItem({ t: 'text', x: 320, y: 250, s: 'Synthesis of aspirin', size: 26, anchor: 'start', bold: true }); }
+      else if (id === 'est') await buildReaction({ r: ['CCO', 'CC(=O)O'], p: ['CCOC(C)=O', 'O'], above: 'H₂SO₄', below: 'Δ', eq: true }, at);
+      else if (id === 'sn2') {
+        const l1 = await layoutSmiles('[OH-]'), l2 = await layoutSmiles('CBr'); placeLayout(l1, 300, 420); const ids = placeLayout(l2, 520, 420);
+        const o = C().atoms.find(a => a.el === 'O'), c = C().atoms.find(a => a.el === 'C'), br = C().atoms.find(a => a.el === 'Br');
+        addItem({ t: 'curly', p: [o.x + 4, o.y - 12], c: [(o.x + c.x) / 2, o.y - 56], q: [c.x - 4, c.y - 6], half: false });
+        const mid = [(c.x + br.x) / 2, (c.y + br.y) / 2]; addItem({ t: 'curly', p: mid, c: [mid[0] + 20, mid[1] - 50], q: [br.x + 4, br.y - 10], half: false });
+        addItem({ t: 'text', x: 250, y: 300, s: 'SN2: backside attack, inversion of configuration', size: 22, anchor: 'start', bold: true }); void ids;
+      }
+    } catch (err) { CW.ui.toast(err.message, { kind: 'warn' }); }
+    changed(); setTimeout(fit, 50);
+  }
+
+  /* pages */
+  function drawPages() {
+    const box = S.ui.pages; if (!box) return; box.innerHTML = '';
+    S.doc.pages.forEach((p, i) => {
+      const b = el('button', { type: 'button', class: 'wb-page' + (i === S.pi ? ' on' : ''), title: 'Double-click to rename' }, [p.name]);
+      b.addEventListener('click', () => { if (i !== S.pi) { S.pi = i; selectNone(); changed(); } });
+      b.addEventListener('dblclick', () => editBox({ x: 120, y: 200 }, [{ k: 'n', label: 'Page name', v: p.name }], v => { if (v.n) { p.name = v.n; changed(); } }));
+      box.appendChild(b);
+    });
+    const add = el('button', { type: 'button', class: 'wb-page add', title: 'Add a page' }, ['+']); add.addEventListener('click', () => { snap(); S.doc.pages.push(newPage('Page ' + (S.doc.pages.length + 1))); S.pi = S.doc.pages.length - 1; selectNone(); changed(); });
+    box.appendChild(add);
+    if (S.doc.pages.length > 1) { const del = el('button', { type: 'button', class: 'wb-page add', title: 'Delete this page' }, ['−']); del.addEventListener('click', () => { snap(); S.doc.pages.splice(S.pi, 1); S.pi = Math.max(0, S.pi - 1); selectNone(); changed(); }); box.appendChild(del); }
+  }
+  function drawObject() {
+    const host = S.ui.objBody; if (!host) return; host.innerHTML = '';
+    const sel = S.sel.a.size || S.sel.i.size;
+    host.appendChild(el('p', 'cw-muted', [sel ? 'Colour the selected objects:' : 'New objects will be drawn in this colour:']));
+    const row = el('div', 'wb-swatches');
+    PALETTE.forEach(p => { const b = el('button', { type: 'button', class: 'wb-sw' + ((sel ? false : (S.opt.col || INK) === p[0]) ? ' on' : ''), title: p[1], 'aria-label': p[1], style: 'background:' + p[0] }); b.addEventListener('click', () => { if (sel) { snap(); const c = p[0] === INK ? null : p[0]; C().atoms.forEach(a => { if (S.sel.a.has(a.id)) c ? a.col = c : delete a.col; }); C().bonds.forEach(b2 => { if (S.sel.a.has(b2.a) && S.sel.a.has(b2.b)) c ? b2.col = c : delete b2.col; }); C().items.forEach(i => { if (S.sel.i.has(i.id)) c ? i.col = c : delete i.col; }); changed(); } else { S.opt.col = p[0] === INK ? null : p[0]; drawObject(); } }); row.appendChild(b); });
+    const custom = el('input', { type: 'color', class: 'wb-sw custom', title: 'Another colour', value: '#7b2cbf', 'aria-label': 'Another colour' }); custom.addEventListener('input', () => { if (sel) { snap(); C().atoms.forEach(a => { if (S.sel.a.has(a.id)) a.col = custom.value; }); C().bonds.forEach(b2 => { if (S.sel.a.has(b2.a) && S.sel.a.has(b2.b)) b2.col = custom.value; }); C().items.forEach(i => { if (S.sel.i.has(i.id)) i.col = custom.value; }); changed(); } else S.opt.col = custom.value; });
+    row.appendChild(custom); host.appendChild(row);
+    const one = S.sel.i.size === 1 && !S.sel.a.size ? C().items.find(i => S.sel.i.has(i.id)) : null;
+    if (one && one.t === 'text') {
+      host.appendChild(el('div', 'wb-sub', ['Text']));
+      const size = el('input', { type: 'range', min: 10, max: 72, value: one.size, 'aria-label': 'Text size' }); size.addEventListener('input', () => { one.size = +size.value; S.ui.scene.innerHTML = sceneSvg(C()); overlay(); }); size.addEventListener('change', () => { snap(); changed(); });
+      host.appendChild(size);
+      host.appendChild(chips([{ v: 'start', l: 'Left' }, { v: 'middle', l: 'Centre' }, { v: 'end', l: 'Right' }, { v: 'bold', l: 'Bold', on: !!one.bold }], one.anchor || 'start', v => { snap(); if (v === 'bold') one.bold = !one.bold; else one.anchor = v; changed(); }));
+    }
+    if (one && one.t === 'svg') { host.appendChild(el('div', 'wb-sub', ['Credit'])); host.appendChild(el('p', 'cw-muted', [one.credit || 'Imported graphic'])); if (one.link) host.appendChild(el('a', { href: one.link, target: '_blank', rel: 'noopener noreferrer' }, ['Source ↗'])); }
+    if (S.sel.a.size) {
+      host.appendChild(el('div', 'wb-sub', ['Selected atoms (' + S.sel.a.size + ')']));
+      host.appendChild(el('div', 'wb-btnrow', [CW.ui.btn({ label: 'Expand groups', small: true, onClick: async () => { snap(); const n = await expandAbbrevs(true); reindex(); changed(); CW.ui.toast(n ? n + ' group(s) expanded' : 'No abbreviations in the selection', { kind: 'info', ms: 1600 }); } }), CW.ui.btn({ label: 'Clean up', small: true, onClick: cleanUp })]));
+    }
+  }
+  function refreshPanels() {
+    drawPages(); drawObject();
+    if (S.ui.infoPanel && !S.ui.infoPanel.classList.contains('folded')) { clearTimeout(refreshPanels.t); refreshPanels.t = setTimeout(refreshInfo, 180); }
+  }
+
+  /* shortcut sheet */
+  function helpPanel() {
+    const rows = [['1 2 3', 'Single / double / triple bond tool; on a bond: set order'], ['Hover atom + C N O S …', 'Set element (c then l → Cl, b then r → Br)'], ['Hover atom + 1 2', 'Grow a single / double bond'], ['Hover atom + 3–9, R', 'Grow a ring, or a benzene'], ['Hover bond + 4–9, R', 'Fuse a ring, or a benzene'], ['Hover bond + W / Q', 'Wedge / hash'], ['Hover atom + + / −', 'Change the charge'], ['Hover atom + Enter', 'Type a label: OMe, NHBoc'], ['Z', 'Zig-zag chain'], ['T A P M', 'Text, reaction arrow, plus, curly arrow'], ['E', 'Erase'], ['Esc', 'Select and move'], ['U / Shift+U', 'Undo / redo'], ['Ctrl+C / V / X / D', 'Copy, paste, cut, duplicate'], ['V', 'Paste a copy at the pointer'], ['Ctrl+A', 'Select all'], ['Arrow keys', 'Nudge the selection (Shift: 5×)'], ['Wheel', 'Zoom'], ['Right-drag / Space-drag', 'Move the view'], ['Delete', 'Remove selection or hovered object'], ['Double-click', 'Bond: select molecule · Atom: label · Arrow: conditions · Text: edit']];
+    return el('table', 'wb-keys', rows.map(r => el('tr', null, [el('td', null, [el('kbd', null, [r[0]])]), el('td', null, [r[1]])])));
+  }
+
+  /* ── mount ─────────────────────────────────────────────────────────────── */
+  let cssDone = false;
+  function injectCss() {
+    if (cssDone) return; cssDone = true;
+    const s = document.createElement('style'); s.id = 'wb-css'; s.textContent = `
+body[data-tool="whiteboard"] #cw-molbar, body[data-tool="whiteboard"] #cw-editor-dock{display:none!important}
+.wb-app{display:grid;grid-template-columns:48px minmax(0,1fr) 316px;gap:0;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg-card);box-shadow:var(--shadow-1,0 6px 24px rgba(0,0,0,.08))}
+.wb-pal{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-right:1px solid var(--border-soft);background:var(--bg-soft);overflow-y:auto}
+.wb-tool{width:36px;height:34px;border:0;background:transparent;color:var(--text);border-radius:9px;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .15s}
+.wb-tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-tool:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}.wb-tool.on{background:var(--accent);color:#fff}
+.wb-sep{width:26px;height:1px;background:var(--border);margin:5px 0}
+.wb-center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.wb-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border-soft);background:var(--bg-card)}
+.wb-top .sp{flex:1}
+.wb-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border-soft);background:color-mix(in srgb,var(--accent) 5%,var(--bg-card))}
+.wb-opts-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.wb-chip{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;min-width:28px}.wb-chip.on{background:var(--accent);color:#fff;border-color:transparent}
+.wb-mini{width:64px;padding:2px 8px;font-size:12.5px}
+.wb-stage{position:relative;flex:1;min-height:0;background:var(--bg-soft);overflow:hidden}
+.wb-stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;display:block}
+.wb-bottom{display:flex;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--border-soft);font-size:12px;color:var(--muted);background:var(--bg-card)}
+.wb-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-pages{display:flex;gap:4px}.wb-page{border:1px solid var(--border);background:var(--bg-soft);color:var(--text);border-radius:8px;padding:1px 9px;font-size:12px;cursor:pointer}.wb-page.on{background:var(--accent);color:#fff;border-color:transparent}
+.wb-zoom{display:flex;gap:6px;align-items:center}.wb-zoom button{border:1px solid var(--border);background:var(--bg-soft);color:var(--text);border-radius:6px;width:24px;height:22px;cursor:pointer}
+.wb-dock{border-left:1px solid var(--border-soft);overflow-y:auto;background:var(--bg-card)}
+.wb-panel{border-bottom:1px solid var(--border-soft)}.wb-panel-h{width:100%;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:0;background:transparent;color:var(--text);font:600 13px var(--sans);cursor:pointer;text-align:left}
+.wb-panel-b{padding:2px 12px 12px}.wb-panel.folded .wb-panel-b{display:none}.wb-panel.folded .wb-chev{transform:rotate(-90deg)}.wb-chev{transition:transform .2s}
+.wb-mol{border:1px solid var(--border-soft);border-radius:12px;padding:9px 10px;margin-bottom:8px;background:var(--bg-soft)}
+.wb-formula{font:700 17px var(--sans)}.wb-kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0;font-size:12px}.wb-kv div{display:flex;justify-content:space-between;gap:6px}
+.wb-smi{font:11.5px var(--mono,monospace);word-break:break-all;color:var(--muted);margin-bottom:6px}.wb-btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wb-inchi code{font-size:10.5px;word-break:break-all;display:block;margin-top:4px}
+.wb-warn{background:color-mix(in srgb,#d92d20 12%,transparent);border:1px solid color-mix(in srgb,#d92d20 40%,transparent);border-radius:10px;padding:6px 9px;font-size:12px;margin-bottom:8px}
+.wb-tools2{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.wb-tools2 .wb-chip{font-size:12px}
+.wb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:340px;overflow-y:auto;padding:2px}
+.wb-card{border:1px solid var(--border-soft);background:#fff;color:#222;border-radius:10px;padding:4px;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.wb-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.14);border-color:var(--accent)}.wb-thumb{width:100%;height:62px;display:grid;place-items:center;color:#333}.wb-thumb svg{width:100%;height:100%}
+.wb-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:300px;overflow-y:auto}.wb-gchip{border:1px solid var(--border);background:var(--bg-soft);color:var(--text);border-radius:8px;padding:2px 8px;font-size:12.5px;cursor:pointer}.wb-gchip:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg-soft))}
+.wb-sub{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 4px}
+.wb-saved{display:flex;justify-content:space-between;align-items:center}.wb-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:3px 0;text-align:left;font-size:13px}.wb-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.wb-swatches{display:flex;gap:6px;flex-wrap:wrap}.wb-sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0}.wb-sw.on{outline:2px solid var(--accent);outline-offset:2px}.wb-sw.custom{padding:0;background:none}
+.wb-keys{font-size:12px;width:100%}.wb-keys td{padding:2px 4px;vertical-align:top}.wb-keys kbd{font:600 11px var(--mono,monospace);background:var(--bg-soft);border:1px solid var(--border);border-radius:5px;padding:0 5px;white-space:nowrap}
+.wb-edit{position:absolute;z-index:20;width:290px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:var(--shadow-2,0 12px 32px rgba(0,0,0,.25));display:flex;flex-direction:column;gap:8px}
+.wb-edit label{display:flex;flex-direction:column;gap:3px;font-size:12px}.wb-edit-row{display:flex;gap:6px;justify-content:flex-end}
+.wb-menu{position:relative}.wb-menu-list{display:none;position:absolute;z-index:30;top:100%;left:0;margin-top:4px;min-width:190px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:5px;box-shadow:var(--shadow-2,0 12px 32px rgba(0,0,0,.25))}
+.wb-menu.open .wb-menu-list{display:block}.wb-menu-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:6px 9px;border-radius:7px;cursor:pointer;font-size:13px}.wb-menu-item:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}.wb-menu-list hr{border:0;border-top:1px solid var(--border-soft);margin:4px 0}
+.wb-note{font-size:12px;margin:4px 0 8px}.wb-btnrow a.cw-btn{text-decoration:none}
+.wb-tpl-search{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+@media (max-width:900px){.wb-app{grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(480px,1fr) auto;height:auto}.wb-dock{grid-column:1/3;border-left:0;border-top:1px solid var(--border-soft);max-height:420px}}
+`;
+    document.head.appendChild(s);
+  }
+
+  function mount(root) {
+    injectCss();
+    if (!S.doc) { try { const d = JSON.parse(localStorage.getItem('cw.wb.draft') || 'null'); if (d && d.pages && d.pages.length) S.doc = d; } catch (_) { /* optional */ } }
+    if (!S.doc) S.doc = { v: 1, pages: [newPage('Page 1')] }; S.pi = Math.min(S.pi, S.doc.pages.length - 1);
+    reindex();
+    root.appendChild(el('header', 'cw-tool-head', [el('div', null, [el('h1', null, ['Whiteboard']), el('p', 'cw-muted', ['A page for chemistry figures: draw structures, reaction schemes and curved arrows, drop in rings, amino acids, sugars, orbitals and glassware, then export a journal-ready figure.'])])]));
+    /* palette */
+    const pal = el('div', 'wb-pal'); S.ui.pal = pal;
+    TOOLS.forEach(t => { if (!t) { pal.appendChild(el('div', 'wb-sep')); return; } const b = el('button', { type: 'button', class: 'wb-tool', 'data-tool': t[0], title: t[1], 'aria-label': t[1] }); b.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[t[0]] + '</svg>'; b.addEventListener('click', () => { S.tool = t[0]; syncTools(); }); pal.appendChild(b); });
+    /* canvas */
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('tabindex', '0'); svg.setAttribute('role', 'application'); svg.setAttribute('aria-label', 'Drawing board');
+    svg.innerHTML = '<defs><pattern id="wb-dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c9ced6"/></pattern></defs><g id="wb-world"><rect id="wb-shadow" x="6" y="8" width="1600" height="1000" fill="rgba(0,0,0,.18)"/><rect id="wb-page" x="0" y="0" width="1600" height="1000" fill="#fff"/><rect id="wb-grid" x="0" y="0" width="1600" height="1000" fill="url(#wb-dots)"/><g id="wb-scene"></g><g id="wb-over"></g></g>';
+    S.ui.svg = svg; S.ui.world = svg.querySelector('#wb-world'); S.ui.page = svg.querySelector('#wb-page'); S.ui.grid = svg.querySelector('#wb-grid'); S.ui.scene = svg.querySelector('#wb-scene'); S.ui.over = svg.querySelector('#wb-over');
+    svg.querySelector('#wb-shadow').setAttribute('width', PAGE_W); svg.querySelector('#wb-shadow').setAttribute('height', PAGE_H);
+    svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', onUp);
+    svg.addEventListener('dblclick', onDbl); svg.addEventListener('wheel', onWheel, { passive: false }); svg.addEventListener('contextmenu', e => e.preventDefault());
+    svg.addEventListener('pointerleave', () => { if (S.hover && !S.drag) { S.hover = null; overlay(); } });
+    const stage = el('div', 'wb-stage'); stage.appendChild(svg); S.ui.stage = stage;
+    stage.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('text/cw-wb') || e.dataTransfer.types.includes('Files')) e.preventDefault(); }); stage.addEventListener('drop', dropOnCanvas);
+    /* top bar */
+    const exportMenu = menuBtn('Figure', 'edit', [['Download SVG (vector)', () => exportFig('svg')], ['Download PNG (3×)', () => exportFig('png')], ['Copy as PNG', () => exportFig('copy')], ['Download PDF', () => exportFig('pdf')], '-', ['Export MOL file (first molecule)', () => exportFig('mol')], ['Include whole page: ' + (S.opt.exportPage ? 'on' : 'off'), () => { S.opt.exportPage = !S.opt.exportPage; CW.ui.toast('Figures will now ' + (S.opt.exportPage ? 'include the whole page' : 'be cropped to the drawing'), { kind: 'info', ms: 1800 }); }]]);
+    const alignMenu = menuBtn('Align', null, [['Align left', () => align('left')], ['Align centre', () => align('center')], ['Align right', () => align('right')], ['Align top', () => align('top')], ['Align middle', () => align('middle')], ['Align bottom', () => align('bottom')], '-', ['Distribute horizontally', () => align('dh')], ['Distribute vertically', () => align('dv')], '-', ['Flip horizontally', () => transform('fh')], ['Flip vertically', () => transform('fv')], ['Rotate 15° clockwise', () => transform('r15')], ['Rotate 15° anticlockwise', () => transform('l15')], ['Rotate 90°', () => transform('r90')], '-', ['Clean up structure', cleanUp]]);
+    const viewMenu = menuBtn('View', null, [['Zoom to fit', fit], ['Show page: ' + (S.opt.page ? 'on' : 'off'), () => { S.opt.page = !S.opt.page; render(); }], ['Show grid dots', () => { S.opt.grid = !S.opt.grid; render(); }], ['Snap to grid', () => { S.opt.snap = !S.opt.snap; CW.ui.toast('Snap ' + (S.opt.snap ? 'on' : 'off'), { kind: 'info', ms: 1200 }); }]]);
+    const top = el('div', 'wb-top', [
+      CW.ui.btn({ label: 'Open', small: true, onClick: openFile }), CW.ui.btn({ label: 'Save', small: true, onClick: saveFile }), exportMenu,
+      CW.ui.btn({ label: 'Paste text', small: true, onClick: pasteText }), CW.ui.btn({ label: 'From tools', small: true, title: 'Bring in the molecule currently loaded in ChemWorkbench', onClick: async () => { const m = CW.mol.get(); if (m && m.smiles) { snap(); const at = nextAt(); selectAtoms(placeLayout(await layoutSmiles(m.smiles), at.x, at.y)); changed(); } else CW.ui.toast('No molecule is loaded in the other tools', { kind: 'info' }); } }),
+      el('span', 'sp'), CW.ui.btn({ label: 'Undo', small: true, onClick: undo }), CW.ui.btn({ label: 'Redo', small: true, onClick: redo }), alignMenu, viewMenu,
+      CW.ui.btn({ label: 'Clear', small: true, onClick: () => { if (!C().atoms.length && !C().items.length) return; mutate(() => { pg().atoms = []; pg().bonds = []; pg().items = []; selectNone(); }); } })]);
+    S.ui.opts = el('div', 'wb-opts');
+    const zoom = el('span', null, ['80 %']); S.ui.zoom = zoom; S.ui.hint = el('span', 'wb-hint'); S.ui.pages = el('div', 'wb-pages');
+    const bottom = el('div', 'wb-bottom', [S.ui.pages, S.ui.hint, el('div', 'wb-zoom', [el('button', { type: 'button', 'aria-label': 'Zoom out' }, ['−']), zoom, el('button', { type: 'button', 'aria-label': 'Zoom in' }, ['+']), el('button', { type: 'button', 'aria-label': 'Zoom to fit', title: 'Zoom to fit' }, ['⤢'])])]);
+    const zb = bottom.querySelectorAll('.wb-zoom button'); zb[0].addEventListener('click', () => zoomBy(1 / 1.2)); zb[1].addEventListener('click', () => zoomBy(1.2)); zb[2].addEventListener('click', fit);
+    const center = el('div', 'wb-center', [top, S.ui.opts, stage, bottom]);
+    /* dock */
+    S.ui.infoBody = el('div'); S.ui.objBody = el('div'); S.ui.tplList = el('div'); S.ui.drawList = el('div');
+    const onlyBox = el('label', 'wb-sub', [el('input', { type: 'checkbox' }), ' Selected atoms only']); onlyBox.firstChild.addEventListener('change', e => { S.info.only = e.target.checked; refreshInfo(); });
+    const infoPanel = panel('info', 'Structure info', el('div', null, [onlyBox, S.ui.infoBody]), true); S.ui.infoPanel = infoPanel;
+    const D = CW.wbData, catRow = el('div', 'wb-tools2');
+    if (!D.cats.some(c => c.id === 'bio')) D.cats.push({ id: 'bio', name: 'Bio graphics ☁', items: [] });
+    D.cats.forEach(c => { const b = el('button', { type: 'button', class: 'wb-chip' + (c.id === S.tcat ? ' on' : '') }, [c.name]); b.addEventListener('click', () => { S.tcat = c.id; S.tq = ''; search.value = ''; catRow.querySelectorAll('.wb-chip').forEach(x => x.classList.toggle('on', x === b)); drawTemplates(); }); catRow.appendChild(b); });
+    const search = el('input', { type: 'search', class: 'cw-input', placeholder: 'Find, or write a group: NHBoc, CO2Et, SMILES…', 'aria-label': 'Find a template or write a group' });
+    search.addEventListener('input', () => { S.tq = search.value.trim(); drawTemplates(); });
+    search.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = search.value.trim(); if (v) insertFromText(v); } });
+    const seq = el('input', { type: 'text', class: 'cw-input', placeholder: 'Sequence: HAlaGlyOH, H(Ala)3OH → try AGSK', 'aria-label': 'Peptide sequence' });
+    seq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const t = seq.value.trim(), s = peptideSmiles(t, true); if (s) { snap(); const at = nextAt(); layoutSmiles(s).then(lay => { selectAtoms(placeLayout(lay, at.x, at.y)); changed(); }, er => CW.ui.toast(er.message, { kind: 'warn' })); } else CW.ui.toast('Use three-letter (HAlaGlyOH) or one-letter (AGSK) codes', { kind: 'info' }); } });
+    const tplPanel = panel('tpl', 'Templates', el('div', null, [el('div', 'wb-tpl-search', [search, seq]), catRow, S.ui.tplList]), true);
+    const objPanel = panel('obj', 'Object', S.ui.objBody, true), drawPanel = panel('draw', 'Drawings', S.ui.drawList, false), keyPanel = panel('keys', 'Every key and tool', helpPanel(), false);
+    const dock = el('aside', 'wb-dock', [infoPanel, tplPanel, objPanel, drawPanel, keyPanel]);
+    root.appendChild(el('div', 'wb-app', [pal, center, dock]));
+    syncTools(); drawDrawings(); drawOptions();
+    if (!S.keyBound) { S.keyBound = true; document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp); }
+    S.ui.tplPanel = tplPanel; infoPanel.addEventListener('click', () => { /* header handled in panel() */ });
+    new ResizeObserver(() => render()).observe(stage);
+    requestAnimationFrame(() => { fit(); changed(); drawTemplates(); });
+  }
+
+
+  /* ── hand-over from the Structure Editor ───────────────────────────────── */
+  async function takePending() {
+    const p = S.pending; if (!p) return; S.pending = null;
+    try {
+      if (!S.ui.svg) return;
+      const at = nextAt(); snap();
+      const lay = p.molblock && /V2000/.test(p.molblock) ? parseMb(p.molblock) : await layoutSmiles(p.smiles);
+      selectAtoms(placeLayout(lay, at.x, at.y)); changed();
+    } catch (e) { CW.ui.toast('Could not bring the structure into the whiteboard: ' + (e.message || e), { kind: 'warn' }); }
+  }
+  function sendCurrentToWhiteboard() {
+    const m = CW.mol.get();
+    if (!m || !(m.smiles || m.canonical)) { CW.router.go('whiteboard'); return; }
+    S.pending = { smiles: m.canonical || m.smiles, molblock: m.molblock2d || '' };
+    CW.router.go('whiteboard');
+    setTimeout(takePending, 500);
+  }
+  function hookEditorDock() {
+    const add = () => {
+      const bar = document.querySelector('#cw-editor-dock .cw-ed-bar');
+      if (!bar || bar.querySelector('.wb-open')) return;
+      const b = CW.ui.btn({ label: 'Whiteboard', icon: 'edit', small: true, title: 'Open this structure on the Whiteboard to build a figure or reaction scheme', onClick: sendCurrentToWhiteboard });
+      b.classList.add('wb-open');
+      bar.appendChild(b);
+    };
+    let q = 0;
+    new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; add(); }); }).observe(document.body, { childList: true, subtree: true });
+    add();
+  }
+  hookEditorDock();
+
+  CW.registerTool({
+    id: 'whiteboard', title: 'Whiteboard', short: 'Whiteboard', group: 'Structure', order: 5, icon: 'edit',
+    keywords: ['draw', 'whiteboard', 'sketch', 'figure', 'scheme', 'reaction scheme', 'curly arrow', 'templates', 'amino acid', 'sugar', 'orbital', 'glassware', 'chemdraw', 'structure editor', 'publication figure'],
+    needs: ['rdkit'],
+    blurb: 'A page-based whiteboard for chemistry figures: structures, reaction schemes, curved arrows, diagrams, orbitals and glassware, with a template library and vector export.',
+    mount,
+    activate() { render(); refreshPanels(); takePending(); },
+    deactivate() { closeEdit(); }
+  });
+  CW.whiteboard = { sendCurrent: sendCurrentToWhiteboard, loadBio, state: S, layoutSmiles, placeLayout, sceneSvg, figureSvg, peptideSmiles };
+})();
+
+</script>
 <script data-src="js/tools/structure-similarity.js">
 /* ChemWorkbench — structure-similarity.js              © Dr. Maynak Pal
  * WP-01: tool 'similarity' — local Tanimoto (Morgan r=2/2048, MACCS) against
@@ -63339,7 +64965,19 @@ chips(); caption(); proj(); load3D();
   /** Human text for sizes: "about 10 MB download, about 34 MB stored in this browser". */
   NMR.sizeText = which => (which === '1H' ? 'about 0.1 MB' : 'about ' + Math.round(C13_WIRE / 1e6) + ' MB download, about ' + Math.round(C13_RAW / 1e6) + ' MB stored in this browser');
   /** Fetch used for the prediction service (overridable so tests and offline builds can stub the network). */
-  NMR.http = (url, init) => root.fetch(url, init);
+  /* The abort signal is never handed to fetch itself: some hosts (embedded frames, extension bridges) forward fetch()
+     through postMessage, and an AbortSignal cannot be structured-cloned ("AbortSignal object could not be cloned"). */
+  NMR.http = (url, init) => {
+    init = Object.assign({}, init); const sig = init.signal; delete init.signal;
+    const p = root.fetch(url, init);
+    if (!sig) return p;
+    return new Promise((res, rej) => {
+      const ab = () => { const e = new Error('The request was aborted'); e.name = 'AbortError'; rej(e); };
+      if (sig.aborted) { ab(); return; }
+      sig.addEventListener('abort', ab, { once: true });
+      p.then(res, rej);
+    });
+  };
   const store_prefs = { get: (k, d) => { try { return CW.store && CW.store.prefs ? CW.store.prefs.get(k, d) : d; } catch (_) { return d; } }, set: (k, v) => { try { if (CW.store && CW.store.prefs) CW.store.prefs.set(k, v); } catch (_) {} } };
   /** Remembered install choice ('declined' once the user said no); the installed state itself lives in IndexedDB. */
   NMR.choice = { get: which => store_prefs.get('nmr.install.' + which, ''), set: (which, v) => store_prefs.set('nmr.install.' + which, v) };
@@ -63721,7 +65359,7 @@ chips(); caption(); proj(); load3D();
     const aborted = e => e && e.name === 'AbortError';
     say({ phase: 'download', loaded: 0, total: expectRaw, wire: expectWire });
     let resp;
-    try { resp = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal }); }
+    try { resp = await NMR.http(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal }); }
     catch (e) { throw sleepErr(aborted(e) ? 'ABORT' : 'DB', aborted(e) ? 'Download cancelled.' : 'Download failed: ' + ((e && e.message) || 'network error') + '.'); }
     if (!resp.ok) throw sleepErr('DB', 'Download failed (HTTP ' + resp.status + ').');
     // Content-Length is the compressed size; the stream reader yields decompressed bytes, so only trust it when it is close to the raw size.
