@@ -59896,7 +59896,7 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 
   /* ══ state ══════════════════════════════════════════════════════════════ */
   const S = {
-    doc: null, pi: 0, tool: 'select', opt: { n: 6, el: 'C', arrow: 'fwd', shape: 'rect', half: false, flip: false, charge: 1, bz: true, col: null, grid: true, snap: true, page: true },
+    doc: null, pi: 0, tool: 'select', opt: { n: 6, el: 'C', arrow: 'fwd', shape: 'rect', half: false, flip: false, charge: 1, bz: true, elcol: true, col: null, grid: true, snap: true, page: true },
     sel: { a: new Set(), i: new Set() }, view: { tx: 40, ty: 40, z: 0.8 }, hover: null, drag: null, undo: [], redo: [], clip: null, casc: 0, space: false, buf: '', bufT: 0, ptr: { x: 0, y: 0 },
     ctx: null, ui: {}, info: { only: false }, tcache: new Map(), lay: new Map()
   };
@@ -60107,6 +60107,18 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 
   /* ══ rendering ══════════════════════════════════════════════════════════ */
   const colOf = o => o.col || INK;
+  /* automatic colour by element (professional, print-safe tones); a colour set by hand always wins */
+  const ELCOL = { N: '#1f4fd8', O: '#d62728', S: '#b8860b', Se: '#b8860b', P: '#e67e00', F: '#2a9d3c', Cl: '#2a9d3c', Br: '#a5411e', I: '#7b2fbe', B: '#c2607a', Si: '#8a6d4a', H: '#6b7280', Li: '#7b2fbe', Na: '#7b2fbe', K: '#7b2fbe', Mg: '#2a9d3c', Ca: '#2a9d3c' };
+  const atomCol = a => a.col || (S.opt.elcol && a.el !== 'C' ? (ELCOL[a.el] || '#5b6b7f') : INK);
+  let clipN = 0;
+  function bondDraw(ctx, b) {
+    if (b.col || !S.opt.elcol) return bondSvg(ctx, b);
+    const A = ctx.amap.get(b.a), B = ctx.amap.get(b.b), ca = atomCol(A), cb = atomCol(B);
+    if (ca === cb) return bondSvg(ctx, b, ca);
+    const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy * 40, ny = ux * 40, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const half = (P, Q, col) => { const id = 'wbk' + (clipN++); return '<clipPath id="' + id + '"><polygon points="' + f1(P[0] + nx) + ',' + f1(P[1] + ny) + ' ' + f1(Q[0] + nx) + ',' + f1(Q[1] + ny) + ' ' + f1(Q[0] - nx) + ',' + f1(Q[1] - ny) + ' ' + f1(P[0] - nx) + ',' + f1(P[1] - ny) + '"/></clipPath><g clip-path="url(#' + id + ')">' + bondSvg(ctx, b, col) + '</g>'; };
+    return half([A.x - ux * 20, A.y - uy * 20], [mx, my], ca) + half([mx, my], [B.x + ux * 20, B.y + uy * 20], cb);
+  }
   function ringSideSign(ctx, b) {
     const A = ctx.amap.get(b.a), B = ctx.amap.get(b.b), dx = B.x - A.x, dy = B.y - A.y;
     // shortest cycle through the bond (BFS ignoring the bond itself)
@@ -60132,10 +60144,10 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
     let sx = 0; ctx.adj.get(a.id).forEach(x => { sx += ctx.amap.get(x.n).x - a.x; });
     return { h, right: sx <= 1 };
   }
-  function bondSvg(ctx, b, hl) {
+  function bondSvg(ctx, b, colOverride) {
     const A = ctx.amap.get(b.a), B = ctx.amap.get(b.b), dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
     const ga = labelOf(ctx, A) ? 9 : 0, gb = labelOf(ctx, B) ? 9 : 0;
-    const x1 = A.x + ux * ga, y1 = A.y + uy * ga, x2 = B.x - ux * gb, y2 = B.y - uy * gb, col = colOf(b), sw = 1.7;
+    const x1 = A.x + ux * ga, y1 = A.y + uy * ga, x2 = B.x - ux * gb, y2 = B.y - uy * gb, col = colOverride || colOf(b), sw = 1.7;
     const ln = (ax, ay, bx, by, w) => '<line x1="' + f1(ax) + '" y1="' + f1(ay) + '" x2="' + f1(bx) + '" y2="' + f1(by) + '" stroke="' + col + '" stroke-width="' + (w || sw) + '" stroke-linecap="round"/>';
     let s = '';
     if (b.st === 1) { s = '<polygon points="' + f1(x1) + ',' + f1(y1) + ' ' + f1(x2 + nx * 3.6) + ',' + f1(y2 + ny * 3.6) + ' ' + f1(x2 - nx * 3.6) + ',' + f1(y2 - ny * 3.6) + '" fill="' + col + '"/>'; }
@@ -60166,7 +60178,7 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
   }
   function atomSvg(ctx, a) {
     const lb = labelOf(ctx, a); if (!lb) return '';
-    const col = colOf(a), fs = 17; let s = '';
+    const col = atomCol(a), fs = 17; let s = '';
     if (a.lbl) {
       const anchor = lb.right ? 'start' : 'end';
       s += '<circle cx="' + f1(a.x) + '" cy="' + f1(a.y) + '" r="8" fill="#fff"/>';
@@ -60256,7 +60268,7 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
   }
   function sceneSvg(ctx, o) {
     o = o || {}; let s = '';
-    ctx.bonds.forEach(b => { s += bondSvg(ctx, b); });
+    ctx.bonds.forEach(b => { s += bondDraw(ctx, b); });
     ctx.atoms.forEach(a => { s += atomSvg(ctx, a); });
     ctx.items.forEach(it => { s += itemSvg(it); });
     return s;
@@ -60987,91 +60999,78 @@ tr.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
   }
   function dropOnCanvas(e) {
     const d = e.dataTransfer.getData('text/cw-wb'); if (!d) { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); f.text().then(txt => { try { const j = JSON.parse(txt); if (j.pages) { snap(); S.doc = j; S.pi = 0; changed(); fit(); return; } } catch (_) { /* not JSON */ } insertFromText(txt); }); } return; }
-    e.preventDefault(); const [cat, n] = d.split('|'); const c = CW.wbData.cats.find(x => x.id === cat); const t = c && c.items.find(x => x.n === n); if (!t) return;
+    e.preventDefault();
+    if (d.startsWith('bio|')) { const [, sc, nm] = d.split('|'); const w0 = toWorld(e); loadBio().then(l => { const x = l.find(q => q.s === sc && q.n === nm); if (x) insertBio(x, { x: w0.x, y: w0.y }); }); return; }
+    const [cat, n] = d.split('|'); const c = CW.wbData.cats.find(x => x.id === cat); const t = c && c.items.find(x => x.n === n); if (!t) return;
     const w = toWorld(e); placeTemplate(t, { x: w.x, y: w.y, drop: true });
   }
 
 
-  /* ── Bio graphics: Bioicons, loaded online (never stored in this app) ─────── */
-  const BIO = { list: null, loading: null, cat: 'All', n: 60 };
-  const BIO_CDN = 'https://cdn.jsdelivr.net/gh/duerrsimon/bioicons@main/static/icons/';
-  const LIC = { 'cc-0': 'CC0 1.0', 'cc-by-3.0': 'CC BY 3.0', 'cc-by-4.0': 'CC BY 4.0', 'cc-by-sa-3.0': 'CC BY-SA 3.0', 'cc-by-sa-4.0': 'CC BY-SA 4.0', mit: 'MIT', bsd: 'BSD', 'public-domain': 'Public domain' };
-  const bioUrl = e => BIO_CDN + e.path.split('/').map(encodeURIComponent).join('/');
-  function parseBio(path) {
-    const p = path.split('/'), name = p[p.length - 1].replace(/\.svg$/, '').replace(/[_-]+/g, ' ');
-    return { path, lic: p[0], cat: (p[1] || '').replace(/[_-]+/g, ' '), author: p.length > 3 ? p[2].replace(/[_-]+/g, ' ') : '', n: name };
-  }
+
+  /* ── Bio graphics: Bioicons + NIAID BioArt, packed into this file (gzip + base64) ───────── */
+  const BIO = { list: null, loading: null, cat: 'All', src: 'All', n: 60 };
+  const SRC = { b: { name: 'Bioicons', site: 'https://bioicons.com/' }, n: { name: 'NIAID BioArt', site: 'https://bioart.niaid.nih.gov/' } };
   function loadBio() {
     if (BIO.list) return Promise.resolve(BIO.list);
     if (BIO.loading) return BIO.loading;
     BIO.loading = (async () => {
-      try { const c = JSON.parse(localStorage.getItem('cw.wb.bio') || 'null'); if (c && c.t > Date.now() - 7 * 864e5 && c.l.length) { BIO.list = c.l.map(parseBio); return BIO.list; } } catch (_) { /* refetch */ }
-      const r = await fetch('https://api.github.com/repos/duerrsimon/bioicons/git/trees/main?recursive=1');
-      if (!r.ok) throw new Error('GitHub answered HTTP ' + r.status + ' (rate limit?). Try again in a few minutes.');
-      const j = await r.json(), paths = j.tree.filter(x => x.path.startsWith('static/icons/') && x.path.endsWith('.svg')).map(x => x.path.slice(13));
-      try { localStorage.setItem('cw.wb.bio', JSON.stringify({ t: Date.now(), l: paths })); } catch (_) { /* optional */ }
-      BIO.list = paths.map(parseBio);
+      const node = document.getElementById('cw-bio-data');
+      let b64 = node ? node.textContent.trim() : '';
+      if (!b64) { // hosted copy: the packed library sits next to the page
+        let r; try { r = await fetch('bio-library.b64'); } catch (_) { r = null; }
+        if (!r || !r.ok) throw new Error('The graphics library could not be loaded. Use the full single-file build, or check your connection.');
+        b64 = (await r.text()).trim();
+      }
+      if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot unpack the graphics library (needs a current Chrome, Edge, Firefox or Safari).');
+      const bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const txt = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      BIO.list = JSON.parse(txt).map(r => ({ s: r[0], n: r[1].replace(/[_]+/g, ' '), cat: (r[2] || 'Other').replace(/[_]+/g, ' '), author: r[3], lic: r[4], page: r[5], vb: r[6], body: r[7] }));
       return BIO.list;
     })();
     BIO.loading.catch(() => { BIO.loading = null; });
     return BIO.loading;
   }
-  function cleanSvg(txt) {
-    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml'), root = doc.documentElement;
-    if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('That graphic could not be read');
-    root.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video').forEach(n => n.remove());
-    root.querySelectorAll('*').forEach(n => {
-      [...n.attributes].forEach(a => {
-        const v = a.value || '';
-        if (/^on/i.test(a.name) || /javascript:/i.test(v)) n.removeAttribute(a.name);
-        if ((a.name === 'href' || a.name === 'xlink:href') && !v.startsWith('#') && !v.startsWith('data:image/')) n.removeAttribute(a.name);
-      });
-    });
-    let vb = root.getAttribute('viewBox');
-    const w = parseFloat(root.getAttribute('width')), h = parseFloat(root.getAttribute('height'));
-    if (!vb) { if (w > 0 && h > 0) vb = '0 0 ' + w + ' ' + h; else throw new Error('That graphic has no size'); }
-    const q = vb.split(/[\s,]+/).map(Number);
-    if (q.length !== 4 || !(q[2] > 0) || !(q[3] > 0)) throw new Error('That graphic has no size');
-    return { vb: q.join(' '), ratio: q[3] / q[2], svg: root.innerHTML.replace(/\sxmlns(:\w+)?="[^"]*"/g, '') };
+  function bioItem(e, at) {
+    const vb = e.vb, ratio = vb[3] / vb[2], w = 130;
+    const doc = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' + e.body + '</svg>', 'image/svg+xml'), root = doc.documentElement;
+    if (doc.querySelector('parsererror')) throw new Error('That graphic could not be read');
+    root.querySelectorAll('script,foreignObject,iframe,object,embed,image').forEach(n => n.remove());
+    root.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value || '')) n.removeAttribute(a.name); }));
+    return { t: 'svg', x: at.x - w / 2, y: at.y - w * ratio / 2, w, h: w * ratio, vb: vb.join(' '), svg: root.innerHTML.replace(/\sxmlns(:\w+)?="[^"]*"/g, ''), credit: e.n + (e.author ? ' by ' + e.author : '') + ' — ' + SRC[e.s].name + ', ' + e.lic, link: e.page || SRC[e.s].site };
   }
-  async function insertBio(e, at) {
-    try {
-      const r = await fetch(bioUrl(e));
-      if (!r.ok) throw new Error('Could not download that graphic (HTTP ' + r.status + ')');
-      const txt = await r.text();
-      if (txt.length > 600000) throw new Error('That graphic is too large to draw smoothly');
-      const g = cleanSvg(txt); at = at || nextAt(); snap();
-      const w = 130;
-      const it = addItem({ t: 'svg', x: at.x - w / 2, y: at.y - w * g.ratio / 2, w, h: w * g.ratio, vb: g.vb, svg: g.svg, credit: e.n + (e.author ? ' by ' + e.author : '') + ' — Bioicons, ' + (LIC[e.lic] || e.lic), link: 'https://bioicons.com/?query=' + encodeURIComponent(e.n) });
-      selectNone(); S.sel.i.add(it.id); changed();
-    } catch (err) { CW.ui.toast(err.message || 'Could not insert that graphic', { kind: 'warn' }); }
+  function insertBio(e, at) {
+    try { at = at || nextAt(); snap(); const it = addItem(bioItem(e, at)); selectNone(); S.sel.i.add(it.id); changed(); }
+    catch (err) { S.undo.pop(); CW.ui.toast(err.message || 'Could not insert that graphic', { kind: 'warn' }); }
   }
   async function drawBio(host, tok) {
     host.innerHTML = '';
-    host.appendChild(el('p', 'cw-muted wb-note', ['Biology and lab artwork from Bioicons (about 2,800 SVG icons). It is loaded from the internet when you open this list and is not stored in the app. Each icon keeps its licence; the credit shows when you select it.']));
-    host.appendChild(el('div', 'wb-btnrow', [['Servier Medical Art', 'https://smart.servier.com/'], ['NIAID BioArt', 'https://bioart.niaid.nih.gov/']].map(x => el('a', { class: 'cw-btn sm', href: x[1], target: '_blank', rel: 'noopener noreferrer' }, [x[0] + ' ↗']))));
-    host.appendChild(el('p', 'cw-muted wb-note', ['Servier and NIAID do not let web pages read their libraries, so they open on their own sites: download an SVG there and drop it onto the board.']));
-    const body = el('div', null, [el('p', 'cw-muted', ['Loading the icon list…'])]);
+    host.appendChild(el('p', 'cw-muted wb-note', ['About 3,200 public biology and lab graphics (Bioicons, NIAID BioArt) are built into this page, so they work offline. Click one to add it to the board; the credit and licence show when it is selected. Servier Medical Art (PNG only) is not included.']));
+    const body = el('div', null, [el('p', 'cw-muted', ['Unpacking the library…'])]);
     host.appendChild(body);
     let list;
-    try { list = await loadBio(); } catch (e) { if (tok === tplTok) body.innerHTML = '<p class="cw-muted">' + esc(e.message || 'Could not load the icon list (no internet?).') + '</p>'; return; }
+    try { list = await loadBio(); } catch (e) { if (tok === tplTok) body.innerHTML = '<p class="cw-muted">' + esc(e.message || 'The graphics library could not be loaded.') + '</p>'; return; }
     if (tok !== tplTok) return;
-    const q = S.tq.toLowerCase(), cats = ['All'].concat(Array.from(new Set(list.map(x => x.cat))).sort());
-    const fl = list.filter(x => (BIO.cat === 'All' || x.cat === BIO.cat) && (!q || (x.n + ' ' + x.cat + ' ' + x.author).toLowerCase().includes(q)));
+    const q = S.tq.toLowerCase();
+    const bySrc = list.filter(x => BIO.src === 'All' || SRC[x.s].name === BIO.src);
+    const cats = ['All'].concat(Array.from(new Set(bySrc.map(x => x.cat))).sort());
+    if (!cats.includes(BIO.cat)) BIO.cat = 'All';
+    const fl = bySrc.filter(x => (BIO.cat === 'All' || x.cat === BIO.cat) && (!q || (x.n + ' ' + x.cat + ' ' + x.author).toLowerCase().includes(q)));
     body.innerHTML = '';
-    const sel = el('select', { class: 'cw-input', 'aria-label': 'Icon category' });
+    body.appendChild(chips(['All', 'Bioicons', 'NIAID BioArt'].map(v => ({ v, l: v })), BIO.src, v => { BIO.src = v; BIO.n = 60; drawTemplates(); }));
+    const sel = el('select', { class: 'cw-input', 'aria-label': 'Graphics category' });
     cats.forEach(c => { const o = el('option', { value: c }, [c]); if (c === BIO.cat) o.selected = true; sel.appendChild(o); });
     sel.addEventListener('change', () => { BIO.cat = sel.value; BIO.n = 60; drawTemplates(); });
-    body.appendChild(sel);
-    body.appendChild(el('div', 'wb-sub', [fl.length + ' icons']));
+    body.appendChild(el('div', { style: 'margin-top:6px' }, [sel]));
+    body.appendChild(el('div', 'wb-sub', [fl.length + ' graphics']));
     const grid = el('div', 'wb-grid');
     body.appendChild(grid);
     fl.slice(0, BIO.n).forEach(x => {
-      const c = el('button', { type: 'button', class: 'wb-card', title: x.n + ' — ' + (LIC[x.lic] || x.lic) + (x.author ? ', ' + x.author : '') }, [el('div', 'wb-thumb'), el('span', null, [x.n])]);
-      const im = el('img', { loading: 'lazy', alt: x.n, src: bioUrl(x), referrerpolicy: 'no-referrer' });
-      im.style.cssText = 'max-width:100%;max-height:100%';
-      c.firstChild.appendChild(im);
+      const c = el('button', { type: 'button', class: 'wb-card', title: x.n + ' — ' + SRC[x.s].name + ', ' + x.lic + (x.author ? ', ' + x.author : '') }, [el('div', 'wb-thumb'), el('span', null, [x.n])]);
+      c.firstChild.innerHTML = '<svg viewBox="' + x.vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + x.body + '</svg>';
       c.addEventListener('click', () => insertBio(x));
+      c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/cw-wb', 'bio|' + x.s + '|' + x.n); });
+      c.draggable = true;
       grid.appendChild(c);
     });
     if (fl.length > BIO.n) body.appendChild(el('div', 'wb-btnrow', [CW.ui.btn({ label: 'Show more (' + (fl.length - BIO.n) + ')', small: true, onClick: () => { BIO.n += 60; drawTemplates(); } })]));
@@ -61232,7 +61231,7 @@ body[data-tool="whiteboard"] #cw-molbar, body[data-tool="whiteboard"] #cw-editor
     /* top bar */
     const exportMenu = menuBtn('Figure', 'edit', [['Download SVG (vector)', () => exportFig('svg')], ['Download PNG (3×)', () => exportFig('png')], ['Copy as PNG', () => exportFig('copy')], ['Download PDF', () => exportFig('pdf')], '-', ['Export MOL file (first molecule)', () => exportFig('mol')], ['Include whole page: ' + (S.opt.exportPage ? 'on' : 'off'), () => { S.opt.exportPage = !S.opt.exportPage; CW.ui.toast('Figures will now ' + (S.opt.exportPage ? 'include the whole page' : 'be cropped to the drawing'), { kind: 'info', ms: 1800 }); }]]);
     const alignMenu = menuBtn('Align', null, [['Align left', () => align('left')], ['Align centre', () => align('center')], ['Align right', () => align('right')], ['Align top', () => align('top')], ['Align middle', () => align('middle')], ['Align bottom', () => align('bottom')], '-', ['Distribute horizontally', () => align('dh')], ['Distribute vertically', () => align('dv')], '-', ['Flip horizontally', () => transform('fh')], ['Flip vertically', () => transform('fv')], ['Rotate 15° clockwise', () => transform('r15')], ['Rotate 15° anticlockwise', () => transform('l15')], ['Rotate 90°', () => transform('r90')], '-', ['Clean up structure', cleanUp]]);
-    const viewMenu = menuBtn('View', null, [['Zoom to fit', fit], ['Show page: ' + (S.opt.page ? 'on' : 'off'), () => { S.opt.page = !S.opt.page; render(); }], ['Show grid dots', () => { S.opt.grid = !S.opt.grid; render(); }], ['Snap to grid', () => { S.opt.snap = !S.opt.snap; CW.ui.toast('Snap ' + (S.opt.snap ? 'on' : 'off'), { kind: 'info', ms: 1200 }); }]]);
+    const viewMenu = menuBtn('View', null, [['Zoom to fit', fit], ['Show page: ' + (S.opt.page ? 'on' : 'off'), () => { S.opt.page = !S.opt.page; render(); }], ['Colour atoms by element', () => { S.opt.elcol = !S.opt.elcol; S.tcache.clear(); render(); drawTemplates(); CW.ui.toast('Colour by element ' + (S.opt.elcol ? 'on' : 'off'), { kind: 'info', ms: 1400 }); }], ['Show grid dots', () => { S.opt.grid = !S.opt.grid; render(); }], ['Snap to grid', () => { S.opt.snap = !S.opt.snap; CW.ui.toast('Snap ' + (S.opt.snap ? 'on' : 'off'), { kind: 'info', ms: 1200 }); }]]);
     const top = el('div', 'wb-top', [
       CW.ui.btn({ label: 'Open', small: true, onClick: openFile }), CW.ui.btn({ label: 'Save', small: true, onClick: saveFile }), exportMenu,
       CW.ui.btn({ label: 'Paste text', small: true, onClick: pasteText }), CW.ui.btn({ label: 'From tools', small: true, title: 'Bring in the molecule currently loaded in ChemWorkbench', onClick: async () => { const m = CW.mol.get(); if (m && m.smiles) { snap(); const at = nextAt(); selectAtoms(placeLayout(await layoutSmiles(m.smiles), at.x, at.y)); changed(); } else CW.ui.toast('No molecule is loaded in the other tools', { kind: 'info' }); } }),
@@ -61248,7 +61247,7 @@ body[data-tool="whiteboard"] #cw-molbar, body[data-tool="whiteboard"] #cw-editor
     const onlyBox = el('label', 'wb-sub', [el('input', { type: 'checkbox' }), ' Selected atoms only']); onlyBox.firstChild.addEventListener('change', e => { S.info.only = e.target.checked; refreshInfo(); });
     const infoPanel = panel('info', 'Structure info', el('div', null, [onlyBox, S.ui.infoBody]), true); S.ui.infoPanel = infoPanel;
     const D = CW.wbData, catRow = el('div', 'wb-tools2');
-    if (!D.cats.some(c => c.id === 'bio')) D.cats.push({ id: 'bio', name: 'Bio graphics ☁', items: [] });
+    if (!D.cats.some(c => c.id === 'bio')) D.cats.push({ id: 'bio', name: 'Bio graphics', items: [] });
     D.cats.forEach(c => { const b = el('button', { type: 'button', class: 'wb-chip' + (c.id === S.tcat ? ' on' : '') }, [c.name]); b.addEventListener('click', () => { S.tcat = c.id; S.tq = ''; search.value = ''; catRow.querySelectorAll('.wb-chip').forEach(x => x.classList.toggle('on', x === b)); drawTemplates(); }); catRow.appendChild(b); });
     const search = el('input', { type: 'search', class: 'cw-input', placeholder: 'Find, or write a group: NHBoc, CO2Et, SMILES…', 'aria-label': 'Find a template or write a group' });
     search.addEventListener('input', () => { S.tq = search.value.trim(); drawTemplates(); });
