@@ -25,7 +25,7 @@
    "kind": "journal",
    "topic": "Supramolecular chemistry & photophysics",
    "abstract": "Herein we report the design, synthesis, and self-assembly behaviour of a chiral, fluorescent macrocycle (CFM) based on a pyridine-2,6-dicarboxamide (PDC) core, incorporating cyclohexane-1,2-diamine as a chiral linker. Single crystal x-ray diffraction (SCXRD) structural analysis confirmed that CFM adopts a rigid helically twisted conformation stabilized through intramolecular H-bonding. The CFM self-assembled into twisted-ribbons in 50% DMF/water mixture. The helical-twist direction of these ribbons was governed by the molecular chirality of the enantiomeric macrocycles (R,R)-CFM and (S,S)-CFM. These ribbon-shaped assemblies displayed increased circular dichroism (CD) and circular polarized luminescence (CPL) signal with glum up to 7 × 10-3 at λ = 490 nm. Furthermore, CFM showed charge transfer interaction (CTI) with tetracyanobenzene (TCNB), resulting in distinct red-shifted chiroptical signals in both the solution and the solid states. The formation of the CT complex induced a distinct morphological transition, disrupting the twisted ribbon structures and yielding microspheres at higher ratios of TCNB. Remarkably, the CT coassembly exhibited CPL in the orange-reddish region with glum 3 × 10-4 at λ = 650 nm. SCXRD further revealed that TCNB molecules were intercalated between the pyrene wings of two CFM molecules, stabilized through strong intermolecular interactions such as π-π stacking and C─H···O interactions with the amide oxygen.",
-   "toc": null,
+   "toc": "toc-10-1002_chem-71460.jpg",
    "dengue": false
   },
   {
@@ -262,7 +262,7 @@
    "kind": "journal",
    "topic": "Photo-chemotherapy & nanomedicine",
    "abstract": "Iron(III)‐phenolato/carboxylate complexes have demonstrated significant photocytotoxic potential. However, issues related to solubility, biodistribution, and cellular uptake pose challenges to their use as effective drugs in phototherapy. To address these challenges, we designed, synthesized, and characterized iron(III)‐phenolato/carboxylate functionalized nanoconjugates using single‐wall carbon nanotubes (Fe‐CNT). We assessed the singlet oxygen (1 O 2) and hydroxyl radical (● OH) generation, as well as the photocytotoxic effects of Fe‐CNT under red light exposure. The results were compared with iron(III)‐phenolato/carboxylate functionalized graphene oxide (Fe‐GO). Both nanoconjugates exhibited similar and very low singlet oxygen generation under red light activation (30 W). However, Fe‐CNT demonstrated superior hydroxyl radical generation compared to Fe‐GO. Both nanoconjugates showed a strong binding affinity for bovine serum albumin (BSA). The Fe‐CNT exhibited a notable ROS‐mediated photocytotoxic effect on HeLa cells, with an IC 50 value of 53.8 µg/mL under red light (600–720 nm, 30 J/cm 2) and 160.7 µg/mL in the dark, achieving a photo‐index greater than 3.0. In contrast, Fe‐GO remained toxic to HeLa cells in both light and dark conditions, making it less effective for photodynamic therapy (PDT). Overall, Fe‐CNT demonstrated considerable promise as a photocytotoxic agent for next‐generation phototherapeutic applications.",
-   "toc": null,
+   "toc": "toc-10-1002_slct-202405855.jpg",
    "dengue": false
   },
   {
@@ -766,7 +766,7 @@
    "kind": "journal",
    "topic": "Photo-chemotherapy & nanomedicine",
    "abstract": "Four oxidovanadium (IV) complexes of 1H‐imidazo[4,5‐f][1,10]phenanthroline analogues with the general formula [VO(L) 2](acac) 2 (1 ‐ 4) were synthesized and characterized, and their in‐vitro photodynamic activity was evaluated. The complexes showed broad, low‐intensity d‐d bands at wavelengths from 635 nm to 775 nm in aqueous DMSO. The 1‐(pyren‐2‐yl)‐1H‐imidazo[4,5‐f][1,10]phenanthroline oxidovanadium(IV) complex (4) exhibited remarkable photocytotoxicity in HaCaT cells, and cellular apoptosis was confirmed in an AO/EB dual‐staining assay. The IC 50 of complex 4 was 8.2 μM under visible light (400–700 nm), but it was less toxic in dark (IC 50 ∼70 μM). None of the complexes were less toxic to immortalized lung epithelial cells (IC 50 >50 μM), which suggested their activity was target‐specific. Annexin V‐FITC/PI assays performed with 2′,7′‐dichlorofluorescein diacetate indicated that apoptosis induced by the photoactivated complexes was due primarily to the intracellular generation of singlet oxygen (1 O 2), a reactive oxygen species. Photophysical studies and time‐dependent density functional theory (TD‐DFT) calculations suggested that the lowest triplet excited states of the complexes were long‐lived and facilitated effective intersystem crossing, resulting in the efficient generation of 1 O 2 with good quantum yields (0.49). The remarkable photocytotoxicity of complex 4 indicates that it is promising for the development of next‐generation oxidovanadium(IV)‐based photochemotherapeutic agents.",
-   "toc": null,
+   "toc": "toc-10-1002_slct-202003334.jpg",
    "dengue": false
   },
   {
