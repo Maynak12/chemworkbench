@@ -78,7 +78,7 @@
    "kind": "journal",
    "topic": "Photo-chemotherapy & nanomedicine",
    "abstract": "Prussian blue nanoparticles (PBNPs), an FDA-approved iron hexacyanoferrate framework, have emerged as multifunctional nanoplatforms for phototherapy owing to their biocompatibility, photostability, and strong red-to-NIR absorption. Building upon these advantages, we developed a red-light-activatable hybrid nanocomposite, MnI(CO)3@PBNPs, by functionalizing PBNPs with a photoresponsive MnI-carbonyl complex. This nanoplatform integrates the photosensitizing nature of PBNPs with the photoinduced CO-releasing ability of MnI(CO)3, achieving synergistic dual-mode therapy through photodynamic (PDT) and photoactivated chemotherapy (PACT) mechanisms. Under red-light irradiation (600-720 nm, 30 W), MnI(CO)3@PBNPs simultaneously generated singlet oxygen (1O2) and cytotoxic CO (kCO = 3.0 × 10-4 s-1), leading to marked light-dependent cytotoxicity against MCF-7, MDA-MB-231, and Hep-G2 cells, with IC50 values of 76, 82, and 92 µg mL-1, respectively, while showing negligible dark toxicity (IC50 > 200 µg mL-1). Flow cytometry confirmed apoptosis as the primary mode of cell death. This work represents the first PBNP-MnI carbonyl hybrid achieving red-light-triggered PDT-PACT synergy, providing spatial and temporal therapeutic control. Owing to its biodegradability and tunable optical response, MnI(CO)3@PBNPs hold strong potential for next-generation Prussian blue-based phototherapeutic nanomedicines.",
-   "toc": null,
+   "toc": "toc-10-1039_d5dt02644j.jpg",
    "dengue": false
   },
   {
@@ -100,9 +100,9 @@
    "pos": 2,
    "authorship": "Co-author",
    "kind": "journal",
-   "topic": "Photo-chemotherapy & nanomedicine",
+   "topic": "Bioinorganic models & catalysis",
    "abstract": "Iron-based photocatalysis has emerged as an appealing “green alternative” to precious-metal photocatalysis that relies on ligand-to-metal charge-transfer (LMCT) activation, facilitating advanced organic transformations.",
-   "toc": null,
+   "toc": "toc-10-1039_d5qo01738f.jpg",
    "dengue": false
   },
   {
@@ -400,7 +400,7 @@
    "kind": "journal",
    "topic": "Metallodrugs, ferroptosis & immunotherapy",
    "abstract": "We designed a tris-catecholate-based siderophore mimic, H6-T-CATL, to selectively chelate iron(III) from mitochondrial cytochromes and other iron-containing proteins within cellular matrices. This strategic sequestration aims to trigger apoptosis or ferroptosis in cancer cells through the glutathione (GSH)-dependent release of reduced iron and subsequent ROS-mediated cytotoxicity. Synthesis of H6-T-CATL involved precise peptide coupling reactions. Using the Fe(III)-porphyrin model (Fe-TPP-Cl), akin to cytochrome c, we studied H6-T-CATL's ability to extract iron(III), yielding a binding constant (Krel) of 1014 for the resulting iron(III) complex (FeIII-T-CATL)3-. This complex readily underwent GSH-mediated reduction to release bioavailable iron(II), which catalyzed Fenton-like reactions generating hydroxyl radicals (˙OH), confirmed by spectroscopic analyses. Our research underscores the potential of H6-T-CATL to induce cancer cell death by depleting iron(III) from cellular metalloproteins, releasing pro-apoptotic iron(II). Evaluation across various cancer types, including normal cells, demonstrated H6-T-CATL's cytotoxicity through ROS production, mitochondrial dysfunction, and activation of ferroptosis and DNA damage pathways. These findings propose a novel mechanism for cancer therapy, leveraging endogenous iron stores within cells. H6-T-CATL emerges as a promising next-generation anticancer agent, exploiting iron metabolism vulnerabilities to induce selective cancer cell death through ferroptosis induction.",
-   "toc": null,
+   "toc": "toc-10-1039_d4dt01461h.jpg",
    "dengue": false
   },
   {
@@ -424,7 +424,7 @@
    "kind": "journal",
    "topic": "Photo-chemotherapy & nanomedicine",
    "abstract": "New iron(iii)-phenolate/carboxylate complex-functionalized selenium nanowires (Fe@SeNWs) were synthesized, which have emerged as strategic tools for next generation chemo-phototherapeutic applications.",
-   "toc": null,
+   "toc": "toc-10-1039_d3nj05613a.jpg",
    "dengue": false
   },
   {
@@ -666,7 +666,7 @@
    "kind": "journal",
    "topic": "Photo-chemotherapy & nanomedicine",
    "abstract": "Functionalization of La(iii)–curcumin to gold nanoparticles resulted in remarkable red-shifted UV-visible absorption and exhibited remarkable differential photodynamic ability towards cancer cells upon red-light activation.",
-   "toc": null,
+   "toc": "toc-10-1039_d1qi01045j.jpg",
    "dengue": false
   },
   {
@@ -716,7 +716,7 @@
    "kind": "journal",
    "topic": "Bioinorganic models & catalysis",
    "abstract": "We developed a novel Pd-catalysed enantioselective synthesis of C-N bonds using the chiral scaffold of DNA. The non-covalently linked [Pd(phen)(OAc)2] with st-DNA catalysed the Markonicov hydroamination of β-nitrostyrene with methoxyamine for the first time with >75% enantiomeric excess (ee) in an aqueous buffer (pH 7.4) at room temperature.",
-   "toc": null,
+   "toc": "toc-10-1039_d1ob00714a.jpg",
    "dengue": false
   },
   {
@@ -788,7 +788,7 @@
    "kind": "journal",
    "topic": "Computational drug discovery",
    "abstract": "Screening of selected transition metal-based antiviral agents, in silico, predicted the potential inhibition of RNA-dependent RNA polymerase (RdRp) of SARS-CoV-2 which emerged as the potential drug candidate for COVID-19.",
-   "toc": null,
+   "toc": "toc-10-1039_d0nj04578k.jpg",
    "dengue": false
   },
   {
