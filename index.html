@@ -110705,25 +110705,35 @@ ${n}
     const mine = liked();
     const pageLikes = stats.byPage && stats.byPage[page()] || 0;
     likeBtn.classList.toggle('on', mine);
-    likeBtn.setAttribute('aria-pressed', mine ? 'true' : 'false');
-    likeBtn.title = mine ? 'You liked this. Click to undo' : 'Like ChemWorkbench';
+        likeBtn.title = myCount ? 'You have liked ' + myCount + ' time' + (myCount === 1 ? '' : 's') + '. Click again to add more' : 'Like ChemWorkbench';
     likeCount.textContent = fmt(stats.likes);
-    likeBtn.setAttribute('aria-label', (mine ? 'Liked. ' : 'Like. ') + stats.likes + ' likes in total' + (pageLikes ? ', ' + pageLikes + ' for this tool' : ''));
+    likeBtn.setAttribute('aria-label', 'Like. ' + stats.likes + ' likes in total' + (pageLikes ? ', ' + pageLikes + ' for this tool' : ''));
     ratingEl.hidden = !(stats.feedback > 0 && stats.avg > 0);
     ratingEl.innerHTML = starSvg + '<b>' + stats.avg.toFixed(1) + '</b><small>(' + stats.feedback + ')</small>';
     ratingEl.title = 'Average rating from ' + stats.feedback + ' feedback responses';
   }
 
-  async function toggleLike() {
-    const was = liked(), pg = page();
-    LS.set('cw.liked.' + pg, was ? '' : '1');
-    stats.likes = Math.max(0, stats.likes + (was ? -1 : 1));
-    stats.byPage = stats.byPage || {}; stats.byPage[pg] = Math.max(0, (stats.byPage[pg] || 0) + (was ? -1 : 1));
-    paint();
-    if (!was) { likeBtn.classList.remove('pop'); void likeBtn.offsetWidth; likeBtn.classList.add('pop'); track('like', { tool: pg }); }
-    try { await api('?action=like&v=' + encodeURIComponent(vid) + '&page=' + encodeURIComponent(pg) + (was ? '&undo=1' : '')); paint(); }
+  /* Every click is a like. Clicks are batched and sent together so fast tapping stays cheap. */
+  let pending = 0, flushTimer = 0, myCount = parseInt(LS.get('cw.likes', '0'), 10) || 0;
+  async function flushLikes() {
+    flushTimer = 0;
+    const n = pending, pg = page(); pending = 0;
+    if (!n) return;
+    try { await api('?action=like&v=' + encodeURIComponent(vid) + '&page=' + encodeURIComponent(pg) + '&n=' + n); paint(); }
     catch (_) { if (cfg.FEEDBACK_URL && CW.ui && CW.ui.toast) CW.ui.toast('Saved here. The like counter could not be reached, so the total may lag.', 'info'); }
   }
+  function addLike() {
+    const pg = page();
+    myCount++; LS.set('cw.likes', String(myCount)); LS.set('cw.liked.' + pg, '1');
+    stats.likes += 1;
+    stats.byPage = stats.byPage || {}; stats.byPage[pg] = (stats.byPage[pg] || 0) + 1;
+    pending++; paint();
+    likeBtn.classList.remove('pop'); void likeBtn.offsetWidth; likeBtn.classList.add('pop');
+    track('like', { tool: pg });
+    if (pending >= 50) { clearTimeout(flushTimer); flushLikes(); }
+    else { clearTimeout(flushTimer); flushTimer = setTimeout(flushLikes, 900); }
+  }
+  window.addEventListener('pagehide', () => { if (pending && cfg.FEEDBACK_URL) { try { navigator.sendBeacon(cfg.FEEDBACK_URL, new Blob([JSON.stringify({ type: 'like', v: vid, page: page(), n: pending })], { type: 'text/plain' })); pending = 0; } catch (_) { /* best effort */ } } });
 
   function openFeedback() {
     const root = document.getElementById('cw-modal-root') || document.body;
@@ -110793,7 +110803,7 @@ ${n}
     likeCount = likeBtn.querySelector('.cwe-n');
     ratingEl = el('span', 'cwe-rating'); ratingEl.hidden = true;
     fbBtn = el('button', 'cwe-fb', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg><span>Feedback</span>'); fbBtn.type = 'button';
-    likeBtn.addEventListener('click', toggleLike); fbBtn.addEventListener('click', () => { track('feedback_open', { tool: page() }); openFeedback(); });
+    likeBtn.addEventListener('click', addLike); fbBtn.addEventListener('click', () => { track('feedback_open', { tool: page() }); openFeedback(); });
     bar.append(likeBtn, ratingEl, fbBtn);
     document.body.appendChild(bar);
     const foot = document.getElementById('cw-footer');
