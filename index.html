@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ChemWorkbench v1.0.0 — Dr. Maynak Pal
-  Single-file build 2026-12-12T13:09:01.522Z (minified)
+  Single-file build 2026-12-13T10:42:25.675Z (minified)
   No accounts, no tracking: all data stays in this browser.
 -->
 <html lang="en" data-theme="auto">
@@ -49,9 +49,6 @@
 </style>
 <style data-src="css/tools-calc.css">
 .cw-pt-cell{background: var(--bg-card);border: 1px solid var(--border);border-radius: var(--radius-sm,4px);padding: var(--space-1) 2px;cursor: pointer;transition: transform 0.15s,border-color 0.15s}.cw-pt-cell:hover{transform: scale(1.08);z-index: 5;box-shadow: 0 4px 8px rgba(0,0,0,0.12)}.cw-tlc-container{display: flex;flex-direction: column;gap: var(--space-4)}.cw-prop-item{background: var(--bg-inset);padding: var(--space-2) var(--space-3);border-radius: var(--radius-sm,6px);border: 1px solid var(--border-soft)}.cw-flow-diagram{background: var(--bg-card);border: 1px solid var(--border);border-radius: var(--radius,8px);padding: var(--space-4);margin-top: var(--space-4)}.cw-calc-hidden{display: none !important}.cw-calc-pair{display: grid;grid-template-columns: minmax(0,1fr) minmax(72px,auto);gap: var(--space-2);min-width: 0}.cw-calc-pair>*{min-width: 0}.cw-calc-metrics{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr));gap: var(--space-3)}.cw-calc-metric{background: var(--bg-inset);border: 1px solid var(--border-soft);border-radius: var(--radius);padding: var(--space-3);text-align: center;min-width: 0}.cw-calc-metric-label{font-size: var(--fs-xs);color: var(--text-muted)}.cw-calc-metric-value{font-family: var(--mono);font-size: var(--fs-lg);font-weight: 700;color: var(--accent-text);overflow-wrap: anywhere}.cw-calc-metric-sub{font-size: var(--fs-xs);color: var(--text-muted);overflow-wrap: anywhere}.cw-calc-metric.ok .cw-calc-metric-value{color: var(--ok)}.cw-calc-metric.warn .cw-calc-metric-value{color: var(--warn)}.cw-calc-metric.err .cw-calc-metric-value{color: var(--err)}.cw-calc-sub{font-size: var(--fs-xs);color: var(--text-muted);font-family: var(--mono);overflow-wrap: anywhere}.cw-calc-note{margin: 0;padding: var(--space-2) var(--space-3);border-left: 3px solid var(--border);background: var(--bg-inset);border-radius: 0 var(--radius) var(--radius) 0;font-size: var(--fs-xs);color: var(--text-soft);line-height: var(--lh-body);overflow-wrap: anywhere}.cw-calc-note.warn{border-left-color: var(--warn)}.cw-calc-working-title{font-size: var(--fs-xs);font-weight: 600;color: var(--text-soft)}.cw-calc-working{margin: 0;padding-left: var(--space-5);font-family: var(--mono);font-size: var(--fs-xs);color: var(--text-soft);display: flex;flex-direction: column;gap: var(--space-1)}.cw-calc-working li{overflow-wrap: anywhere}.cw-calc-check{align-self: end}.cw-st-bar{display: flex;flex-direction: column;gap: var(--space-3)}.cw-st-scalebox{display: flex;flex-wrap: wrap;gap: var(--space-2);align-items: center;font-size: var(--fs-sm)}.cw-st-scale{width: 110px}.cw-st-addrole{width: 120px}.cw-st-table{min-width: 100%}.cw-st-table th,.cw-st-table td{white-space: nowrap;vertical-align: middle}.cw-st-table input.cw-input,.cw-st-table select.cw-select{min-height: 28px;padding: 2px var(--space-2);font-size: var(--fs-sm)}.cw-st-num{width: 78px}.cw-st-unit{width: 64px}.cw-st-role{width: 108px}.cw-st-name{width: 150px}.cw-st-name-cell{display: flex;gap: var(--space-1);align-items: center}.cw-st-smiles{width: 150px}.cw-st-formula{width: 100px}.cw-st-amt{display: flex;gap: var(--space-1);align-items: center}.cw-st-ctl{display: flex;gap: 2px}.cw-st-lim-cell{text-align: center}.cw-st-info{font-size: var(--fs-xs);color: var(--text-soft)}.cw-st-info-cell{min-width: 120px}.cw-st-wrap:not(.cw-st-more) .cw-st-opt{display: none}.cw-st-table input.derived{font-style: italic;color: var(--text-muted);background: var(--bg-inset)}.cw-st-table tr.is-limiting td{background: color-mix(in srgb,var(--accent-soft) 55%,transparent)}.cw-st-table tr.is-product td{border-top: 2px solid var(--border)}.cw-st-readout{display: flex;flex-direction: column;gap: var(--space-1)}.cw-st-ro{display: flex;flex-wrap: wrap;gap: var(--space-2);font-size: var(--fs-sm)}.cw-st-ro-k{color: var(--text-muted);min-width: 130px}.cw-st-ro-v{font-family: var(--mono);color: var(--text);overflow-wrap: anywhere;min-width: 0}@media (max-width: 599.98px){.cw-st-ro-k{min-width: 0;flex-basis: 100%}.cw-calc-pair{grid-template-columns: minmax(0,1fr) 84px}}
-</style>
-<style data-src="css/tools-dft.css">
-.cw-dft{display: flex;flex-direction: column;gap: var(--space-3)}.cw-dft-bar{display: flex;flex-wrap: wrap;align-items: center;gap: var(--space-2) var(--space-3);padding: var(--space-2) var(--space-3);background: var(--bg-card);border: 1px solid var(--border);border-radius: var(--radius-lg)}.cw-dft-chip{display: flex;align-items: baseline;gap: var(--space-2);min-width: 0;flex: 1 1 220px}.cw-dft-chip-label{font-size: var(--fs-xs);font-weight: 700;letter-spacing: .06em;text-transform: uppercase;color: var(--text-muted)}.cw-dft-chip-text{font-family: var(--font-mono,ui-monospace,monospace);font-size: var(--fs-sm);overflow: hidden;text-overflow: ellipsis;white-space: nowrap}.cw-dft-chip.empty .cw-dft-chip-text{color: var(--text-muted);font-family: inherit}.cw-dft-sync{display: inline-flex;align-items: center;gap: var(--space-1);font-size: var(--fs-sm);color: var(--text-soft);cursor: pointer}.cw-dft-state{font-size: var(--fs-sm);color: var(--text-muted)}.cw-dft-host{position: relative}.cw-dft-frame{display: block;width: 100%;height: calc(100vh - 230px);height: calc(100dvh - 230px);min-height: 560px;border: 1px solid var(--border);border-radius: var(--radius-lg);background: #0b0f16}@media (max-width: 899.98px){.cw-dft-frame{height: calc(100dvh - 280px);min-height: 480px}}.cw-dft.cw-dft-full{position: fixed;inset: 0;z-index: 200;padding: var(--space-2);background: var(--bg);gap: var(--space-2)}.cw-dft.cw-dft-full .cw-dft-frame{height: calc(100dvh - 76px);min-height: 0}body.cw-dft-lock{overflow: hidden}
 </style>
 <style data-src="css/tools-help.css">
 .cw-hp-frame{container-type: inline-size;container-name: hp}.cw-hp{display: grid;grid-template-columns: minmax(0,1fr);gap: var(--space-4);align-items: start;max-width: 1180px;margin: 0 auto}@container hp (min-width: 760px){.cw-hp{grid-template-columns: 250px minmax(0,1fr)}.cw-hp-nav{position: sticky;top: var(--space-2);max-height: calc(100vh - var(--header-h) - var(--molbar-h) - 40px);overflow: auto}.cw-hp-navtoggle{display: none}.cw-hp-nav-body{display: block !important}}.cw-hp-nav{background: var(--bg-card);border: 1px solid var(--border-soft);border-radius: var(--radius-lg);padding: var(--space-3);min-width: 0}.cw-hp-search{margin-bottom: var(--space-3)}.cw-hp-navtoggle{width: 100%;justify-content: space-between}.cw-hp-navtoggle::after{content: '▾'}.cw-hp-navwrap.open .cw-hp-navtoggle::after{content: '▴'}.cw-hp-nav-body{display: none;margin-top: var(--space-2)}.cw-hp-navwrap.open .cw-hp-nav-body{display: block}.cw-hp-nav h4{margin: var(--space-4) 0 var(--space-1);font-family: var(--display);font-size: .74rem;letter-spacing: .06em;text-transform: uppercase;color: var(--text-muted)}.cw-hp-navlist{list-style: none;margin: 0;padding: 0}.cw-hp-navlist a{display: block;padding: 5px 8px;border-radius: 6px;color: var(--text-soft);text-decoration: none;font-size: .9rem;overflow-wrap: anywhere}.cw-hp-navlist a:hover{background: var(--bg-soft);color: var(--text)}.cw-hp-navlist a.active{background: var(--accent-soft);color: var(--accent-text);font-weight: 600}.cw-hp-main{background: var(--bg-card);border: 1px solid var(--border-soft);border-radius: var(--radius-lg);padding: var(--space-5);min-width: 0;line-height: 1.55;overflow-wrap: anywhere}.cw-hp-main:focus{outline: none}.cw-hp-main h2{margin: 0;font-family: var(--display);font-size: 1.45rem}.cw-hp-main h3{margin: var(--space-5) 0 var(--space-2);font-family: var(--display);font-size: 1.05rem}.cw-hp-main p{margin: 0 0 var(--space-3)}.cw-hp-main ul,.cw-hp-main ol{margin: 0 0 var(--space-3);padding-left: 1.3rem}.cw-hp-main li{margin-bottom: var(--space-1)}.cw-hp-main code{font-family: var(--mono);font-size: .86em;background: var(--bg-inset);border: 1px solid var(--border-soft);border-radius: 4px;padding: 0 4px}.cw-hp-main a{color: var(--accent-text)}.cw-hp-main mark{background: color-mix(in srgb,var(--warn) 24%,transparent);color: inherit;border-radius: 2px;padding: 0 1px}.cw-hp-head{display: flex;flex-wrap: wrap;align-items: flex-start;justify-content: space-between;gap: var(--space-3);margin-bottom: var(--space-4)}.cw-hp-head>div{min-width: 0;flex: 1 1 260px}.cw-hp-badges{display: flex;flex-wrap: wrap;gap: 6px;margin-top: var(--space-2)}.cw-hp-muted{color: var(--text-muted)}.cw-hp-note{padding: 8px 12px;border-radius: var(--radius);background: var(--info-bg);color: var(--text);border: 1px solid var(--border-soft)}.cw-hp-warn{padding: 8px 12px;border-radius: var(--radius);background: var(--warn-bg);color: var(--text);border-left: 3px solid var(--warn)}.cw-hp-facts{display: grid;grid-template-columns: minmax(0,1fr);gap: 2px 0;margin: 0 0 var(--space-3)}.cw-hp-facts dt{font-size: .74rem;letter-spacing: .05em;text-transform: uppercase;color: var(--text-muted);margin-top: var(--space-3)}.cw-hp-facts dd{margin: 0}.cw-hp-src{font-family: var(--mono);font-size: .82rem;color: var(--text-soft)}@container hp (min-width: 560px){.cw-hp-facts{grid-template-columns: 9.5rem minmax(0,1fr);gap: var(--space-2) var(--space-4)}.cw-hp-facts dt{margin-top: 3px}}.cw-hp-steps li{padding-left: 4px}.cw-hp-steps li::marker{font-weight: 600;color: var(--accent-text)}.cw-hp-see a + a{margin-left: 2px}.cw-hp-group h3{border-bottom: 1px solid var(--border-soft);padding-bottom: var(--space-1)}.cw-hp-item{padding: var(--space-3) 0;border-bottom: 1px solid var(--border-soft)}.cw-hp-item:last-child{border-bottom: 0}.cw-hp-item header{display: flex;flex-wrap: wrap;align-items: baseline;justify-content: space-between;gap: var(--space-2)}.cw-hp-item-name{font-family: var(--display);font-weight: 600;font-size: 1rem}.cw-hp-item-links{display: flex;gap: var(--space-3);font-size: .85rem}.cw-hp-item p{margin: 2px 0 var(--space-2)}.cw-hp-item dl{display: grid;grid-template-columns: 5.5rem minmax(0,1fr);gap: 2px var(--space-3);margin: 0;font-size: .88rem;color: var(--text-soft)}.cw-hp-item dt{color: var(--text-muted)}.cw-hp-item dd{margin: 0}.cw-hp-numcard{border: 1px solid var(--border-soft);border-radius: var(--radius);padding: var(--space-3) var(--space-4);margin-bottom: var(--space-3);background: var(--bg-inset)}.cw-hp-numcard h3{margin-top: 0}.cw-hp-numcard .cw-hp-facts{margin-bottom: 0}.cw-hp-table{overflow-x: auto;margin: 0 0 var(--space-3)}.cw-hp-table table{width: 100%;border-collapse: collapse;font-size: .88rem}.cw-hp-table th{text-align: left;font-weight: 600;padding: 6px 10px;background: var(--bg-soft);border-bottom: 1px solid var(--border);white-space: nowrap}.cw-hp-table td{padding: 6px 10px;border-bottom: 1px solid var(--border-soft);vertical-align: top}@container hp (max-width: 559.98px){.cw-hp-table table,.cw-hp-table tbody,.cw-hp-table tr,.cw-hp-table td{display: block;width: 100%}.cw-hp-table thead{position: absolute;left: -9999px}.cw-hp-table tr{border: 1px solid var(--border-soft);border-radius: var(--radius);margin-bottom: var(--space-2);padding: var(--space-1) 0}.cw-hp-table td{border: 0;padding: 3px 10px}.cw-hp-table td::before{content: attr(data-label);display: block;font-size: .7rem;letter-spacing: .05em;text-transform: uppercase;color: var(--text-muted)}.cw-hp-main{padding: var(--space-4) var(--space-3)}}.cw-hp-results{list-style: none;margin: 0;padding: 0}.cw-hp-results li{margin: 0;border-bottom: 1px solid var(--border-soft)}.cw-hp-results a{display: block;padding: var(--space-3) var(--space-2);text-decoration: none;color: var(--text);border-radius: var(--radius)}.cw-hp-results a:hover{background: var(--bg-soft)}.cw-hp-r-page{display: block;font-size: .72rem;letter-spacing: .05em;text-transform: uppercase;color: var(--text-muted)}.cw-hp-r-head{display: block;font-weight: 600;color: var(--accent-text)}.cw-hp-r-snip{display: block;font-size: .88rem;color: var(--text-soft);margin-top: 2px}@media print{.cw-hp{display: block}.cw-hp-nav{display: none}.cw-hp-main{border: 0;padding: 0}}.cw-hp-code{margin: 0 0 var(--space-3);padding: var(--space-3);background: var(--bg-inset);border: 1px solid var(--border-soft);border-radius: var(--radius);overflow-x: auto;font-size: .82rem;line-height: 1.45}.cw-hp-code code{background: none;border: 0;padding: 0;white-space: pre}
@@ -135,7 +132,7 @@ body.wbt-presenting{overflow: hidden}.wbt-pres{position: fixed;inset: 0;z-index:
 (function(){
   'use strict';
   window.CW = window.CW || {};
-  window.CW.BUILD = {"at":"2026-12-12T13:09:01.522Z","single":false,"rdkit":"vendor-dir","min":true};
+  window.CW.BUILD = {"at":"2026-12-13T10:42:25.675Z","single":false,"rdkit":"vendor-dir","min":true};
   window.CW.BOOT = { t0: (window.performance && performance.now) ? performance.now() : Date.now() };
   var theme = 'auto';
   try {
@@ -77424,27 +77421,6 @@ const tolM = o.tol == null ? (c13 ? 2 : 0.15) : o.tol;
       net: { mode: 'local', text: 'Local.' },
       see: ['structure']
     },
-    dft: {
-      does: 'The DFT Studio page inside ChemWorkbench: ORCA and Gaussian input builders, a run guide, a Server tab for SSH, one-click Multiwfn analysis, and a Terminal with a bridge you can build or connect to.',
-      needs: 'A molecule (draw or look one up; it is sent across with a 3D geometry). Running jobs needs ORCA, Gaussian or Multiwfn installed on this PC or on a server you can reach, and the bridge program running.',
-      makes: 'ORCA and Gaussian input files, run scripts for Windows, Linux and Slurm, PBS or Grid Engine queues, job status and downloaded results, Multiwfn surfaces and tables, spectra and energy profiles.',
-      steps: [
-        'Draw or look up a molecule in the molecule bar. With Keep in step with the molecule bar ticked, DFT Studio receives it as a 3D geometry; press Use in DFT Studio to send it again at any time.',
-        'Choose the program tab (ORCA or Gaussian), set the method, basis set, solvent and job type, and read the input as it changes. The checks list problems such as an impossible charge and multiplicity.',
-        'The page can only start programs through the bridge, because a web page cannot run software by itself. Open the Terminal tab: under Bridge — build or connect, press Build to download a ready-to-run bridge for this PC or for a server, run its launcher, then press Connect. A bridge on another computer is reached by address and token.',
-        'Use Run to run on this PC, or Server to submit to a cluster by SSH, see job state, download results and open them in Analysis.',
-        'Bring geometry back sends the geometry DFT Studio holds, for example after an optimisation, to the current molecule here.'
-      ],
-      numbers: null,
-      net: { mode: 'local', text: 'Local. The page runs inside this one; nothing is sent anywhere unless you connect the bridge to a server, and then only to that server over SSH. Structure look-ups use PubChem as everywhere else.' },
-      notes: [
-        'The bridge is a small Python program (version 2.6 or later) that you run yourself. Without a token it accepts only pages opened from this computer; to use it from another computer or from a web page on the internet, start it with a token. It refuses to listen beyond this computer without one.',
-        'A page served over https can reach ws://localhost, but the browser blocks ws:// to any other address. For a remote bridge use a wss:// (TLS) address or an SSH tunnel to localhost; the page generates the tunnel command.',
-        'Passwords are sent from the page to the bridge and from there over SSH; remembering one stores it, lightly obfuscated and not encrypted, in this browser.',
-        'Inside a page that blocks storage or folder access, use Own tab to open DFT Studio in a browser tab of its own.'
-      ],
-      see: ['structure', 'three-d', 'nmr-1d']
-    },
     studio: {
       does: 'The home of the Studio: every document, spreadsheet, graph, presentation, image, PDF and reference library you make is a file here, kept in this browser.',
       needs: 'Nothing to start. Press New to make a file, or drop files onto the page to import them.',
@@ -90584,136 +90560,6 @@ body[data-tool="whiteboard"] #cw-molbar, body[data-tool="whiteboard"] #cw-editor
   };
 })();
 </script>
-<script data-src="js/tools/dft-studio.js">
-(function () {
-  'use strict';
-  const CW = window.CW;
-  if (!CW || !CW.registerTool) return;
-  const S = { root: null, frame: null, ready: false, pending: null, sync: true, lastSent: '', full: false, els: {} };
-  const MAX_MOLBLOCK = 5 * 1024 * 1024;
-  const page = () => (CW.data && CW.data.dftStudio && CW.data.dftStudio[0]) || null;
-  const $ = (tag, cls, kids) => { const e = document.createElement(tag); if (cls) e.className = cls; (kids || []).forEach(k => e.append(k)); return e; };
-  function looksLikeMolfile(t) { return typeof t === 'string' && t.length < MAX_MOLBLOCK && /V[23]000/.test(t) && /M {2}END/.test(t); }
-  function chip() {
-    const m = CW.mol && CW.mol.get ? CW.mol.get() : {};
-    const label = (m.name || m.formula || m.canonical || '').toString();
-    S.els.chipText.textContent = label ? label : 'No molecule yet — draw one or look one up above';
-    S.els.chip.classList.toggle('empty', !label);
-    S.els.send.disabled = !label;
-  }
-  async function geometry() {
-    const m = CW.mol.get();
-    if (!m.canonical && !m.molblock3d) return null;
-    if (m.molblock3d) return m.molblock3d;
-    await CW.chem.ready();
-    return CW.chem.gen3D(m.canonical);
-  }
-  function post(msg) {
-    const w = S.frame && S.frame.contentWindow;
-    if (w) w.postMessage(msg, '*');
-  }
-  async function sendMolecule(opts) {
-    const o = opts || {};
-    const m = CW.mol.get();
-    if (!m.canonical && !m.molblock3d) { if (!o.quiet) CW.ui.toast('Draw or look up a molecule first.', { kind: 'warn' }); return; }
-    if (o.quiet && m.canonical && m.canonical === S.lastSent) return;       // already there: do not re-send on every update
-    let mb = '';
-    try { mb = await geometry(); } catch (e) { if (!o.quiet) CW.ui.toast('Could not build a 3D geometry: ' + (e.message || e), { kind: 'err' }); return; }
-    if (!looksLikeMolfile(mb)) { if (!o.quiet) CW.ui.toast('No usable 3D geometry for this molecule.', { kind: 'warn' }); return; }
-    const msg = { type: 'cw:molecule', molblock: mb, name: (m.name || m.formula || 'molecule').toString().slice(0, 60) };
-    S.lastSent = m.canonical || '';
-    if (!S.ready) { S.pending = msg; return; }
-    post(msg);
-    if (!o.quiet) CW.ui.toast('Sent to DFT Studio: ' + msg.name, { kind: 'ok' });
-  }
-  function onMessage(ev) {
-    if (!S.frame || ev.source !== S.frame.contentWindow) return;           // only our own iframe
-    const d = ev.data;
-    if (!d || typeof d !== 'object') return;
-    if (d.type === 'dft:ready') {
-      S.ready = true;
-      S.els.state.textContent = '';
-      if (S.pending) { post(S.pending); S.pending = null; } else if (S.sync) sendMolecule({ quiet: true });
-      return;
-    }
-    if (d.type === 'dft:molecule') {
-      if (!looksLikeMolfile(d.molblock)) { CW.ui.toast('DFT Studio has no geometry to send yet.', { kind: 'warn' }); return; }
-      CW.mol.setMolblock(d.molblock, { source: 'dft' })
-        .then(() => CW.ui.toast('Geometry from DFT Studio is now the current molecule.', { kind: 'ok' }))
-        .catch(e => CW.ui.toast('Could not read the geometry: ' + (e.message || e), { kind: 'err' }));
-    }
-  }
-  function setFull(on) {
-    S.full = !!on;
-    S.root.classList.toggle('cw-dft-full', S.full);
-    S.els.fullBtn.textContent = S.full ? '⤡ Exit full screen' : '⤢ Full screen';
-    document.body.classList.toggle('cw-dft-lock', S.full);
-  }
-  function openOwnTab() {
-    const p = page();
-    if (!p) return;
-    // Its own tab: the browser then allows what an embedded frame may not (saving into a folder, a long-lived bridge).
-    const blob = new Blob([p.html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    CW.ui.openExternal(url, { blob, filename: 'DFT Studio.html' });
-    setTimeout(() => URL.revokeObjectURL(url), 120000);
-  }
-  function load() {
-    const p = page();
-    S.ready = false;
-    if (!p) {
-      S.els.host.replaceChildren(CW.ui.empty('The DFT Studio page is not part of this build. Build it with  node build/dft-embed.mjs  and rebuild the bundle.', { icon: 'warn' }));
-      return;
-    }
-    S.els.state.textContent = 'Loading DFT Studio…';
-    const f = document.createElement('iframe');
-    f.className = 'cw-dft-frame';
-    f.title = 'DFT Studio: ORCA and Gaussian builders, run, server and analysis';
-    f.setAttribute('allow', 'clipboard-write; clipboard-read; fullscreen');
-    f.addEventListener('load', () => { if (!S.ready) setTimeout(() => { if (!S.ready && S.els.state) S.els.state.textContent = ''; }, 2500); });
-    S.frame = f;
-    S.els.host.replaceChildren(f);
-    f.srcdoc = p.html;                                                      // same origin as this page; no network fetch
-  }
-  CW.registerTool({
-    id: 'dft', title: 'DFT Studio — ORCA, Gaussian, Multiwfn', short: 'DFT Studio', group: 'Computation', order: 10, icon: 'flask',
-    keywords: ['dft', 'orca', 'gaussian', 'multiwfn', 'quantum', 'input', 'calculation', 'optimisation', 'frequency', 'tddft', 'slurm', 'cluster', 'ssh', 'bridge', 'terminal', 'server'],
-    blurb: 'Build ORCA and Gaussian inputs from the molecule you drew, run them on this PC or any server, and analyse the results with Multiwfn.',
-    needs: [],
-    mount(root) {
-      S.root = root;
-      root.classList.add('cw-dft');
-      const bar = $('div', 'cw-dft-bar');
-      const chipEl = $('div', 'cw-dft-chip');
-      const chipText = $('span', 'cw-dft-chip-text');
-      chipEl.append($('span', 'cw-dft-chip-label', ['Molecule']), chipText);
-      const send = CW.ui.btn({ label: 'Use in DFT Studio', variant: 'primary', small: true, title: 'Send this molecule, with a 3D geometry, to DFT Studio', onClick: () => sendMolecule() });
-      const back = CW.ui.btn({ label: 'Bring geometry back', variant: 'ghost', small: true, title: 'Make the geometry DFT Studio holds the current molecule here', onClick: () => post({ type: 'cw:getMolecule' }) });
-      const syncLab = $('label', 'cw-dft-sync');
-      const syncCb = document.createElement('input'); syncCb.type = 'checkbox'; syncCb.checked = true;
-      syncCb.addEventListener('change', () => { S.sync = syncCb.checked; if (S.sync) sendMolecule({ quiet: true }); });
-      syncLab.append(syncCb, document.createTextNode(' Keep in step with the molecule bar'));
-      const own = CW.ui.btn({ label: '↗ Own tab', variant: 'ghost', small: true, title: 'Open DFT Studio in its own browser tab', onClick: openOwnTab });
-      const full = CW.ui.btn({ label: '⤢ Full screen', variant: 'ghost', small: true, onClick: () => setFull(!S.full) });
-      const state = $('span', 'cw-dft-state');
-      bar.append(chipEl, send, back, syncLab, own, full, state);
-      const host = $('div', 'cw-dft-host');
-      root.replaceChildren(bar, host);
-      S.els = { chip: chipEl, chipText, send, state, host, fullBtn: full };
-      document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.full) setFull(false); });
-      window.addEventListener('message', onMessage);
-      chip();
-      load();
-    },
-    onMolecule() {
-      if (!S.els.chip) return;
-      chip();
-      if (S.sync && S.ready) sendMolecule({ quiet: true });
-    },
-    deactivate() { if (S.full) setFull(false); }
-  });
-})();
-</script>
 <script data-src="js/studio/studio-libs.js">
 (function () {
   'use strict';
@@ -96430,7 +96276,6 @@ body[data-tool="whiteboard"] #cw-molbar, body[data-tool="whiteboard"] #cw-editor
   ]);
 })();
 </script>
-<script src="dft-studio-page.js"></script>
 
 <!-- ── Studio engines (pure logic) ── -->
 <script data-src="js/vendor/tiptap-3.35.1.js">
